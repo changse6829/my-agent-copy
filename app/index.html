@@ -173,6 +173,8 @@
   }
   .place-del:hover { background: var(--soft); color: var(--err); border-color: var(--err); }
   .place-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .places-more { margin-top: 14px; text-align: center; }
+  .places-more[hidden] { display: none; }
   .places-empty {
     padding: 18px;
     border: 1px dashed var(--line);
@@ -673,6 +675,9 @@
       <div id="placesPanel" role="tabpanel" aria-labelledby="tab-restaurant">
         <p class="places-head"><strong id="placesCatLabel">식당</strong>에 저장된 장소 <span id="placesCount"></span></p>
         <div class="places-list" id="placesList"></div>
+        <div class="places-more" id="placesMore" hidden>
+          <button type="button" class="btn secondary" id="placesMoreBtn" aria-expanded="false"></button>
+        </div>
       </div>
 
       <div class="link-box">
@@ -1210,12 +1215,28 @@
     });
   }
 
+  var PLACE_PREVIEW = 6;          // 처음에 보여 줄 장소 수
+  var expandedCats = {};          // 카테고리별로 전체 보기 상태를 기억해요
+  var placesMore = document.getElementById("placesMore");
+  var placesMoreBtn = document.getElementById("placesMoreBtn");
+
   function renderPlaces() {
-    if (getPlaces(activeCat).length === 0) {
+    var all = getPlaces(activeCat);
+    if (all.length === 0) {
       placesList.innerHTML = '<p class="places-empty">이 카테고리에 저장된 장소가 없어요. 아래 ‘직접 추가’에서 이름과 주소를 입력해 추가해 주세요.</p>';
+      placesMore.hidden = true;
       return;
     }
-    placesList.innerHTML = getPlaces(activeCat).map(function (place) {
+    var expanded = !!expandedCats[activeCat];
+    var shown = expanded ? all : all.slice(0, PLACE_PREVIEW);
+    if (all.length > PLACE_PREVIEW) {
+      placesMore.hidden = false;
+      placesMoreBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      placesMoreBtn.textContent = expanded ? "접기" : "전체 " + all.length + "곳 보기 (+" + (all.length - PLACE_PREVIEW) + ")";
+    } else {
+      placesMore.hidden = true;
+    }
+    placesList.innerHTML = shown.map(function (place) {
       var check = isPlaceUsable(place);
       var stateClass = check.usable ? "" : " excluded";
       return (
@@ -1230,6 +1251,12 @@
       );
     }).join("");
   }
+
+  placesMoreBtn.addEventListener("click", function () {
+    expandedCats[activeCat] = !expandedCats[activeCat];
+    renderPlaces();
+    if (!expandedCats[activeCat]) placesPanel.scrollIntoView({ block: "nearest" });
+  });
 
   function markChanged() {
     if (!lastValidRun) return;
