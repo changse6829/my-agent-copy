@@ -173,8 +173,45 @@
   }
   .place-del:hover { background: var(--soft); color: var(--err); border-color: var(--err); }
   .place-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .places-more { margin-top: 14px; text-align: center; }
-  .places-more[hidden] { display: none; }
+  .pv[hidden], #viewMain[hidden] { display: none; }
+  .cat-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .cat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .cat-card:hover { border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  .cat-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cat-card .cat-em { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
+  .cat-card strong { font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }
+  .cat-card .cat-count { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .cat-card .cat-go { margin-top: 10px; font-size: 13px; font-weight: 700; }
+  .pv { padding: 8px 0 56px; }
+  .pv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .pv-back {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid var(--ink);
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .pv-back:hover { background: var(--ink); color: #ffffff; }
+  .pv-back:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pv-title { margin: 0 0 10px; font-size: 40px; line-height: 1.2; font-weight: 800; letter-spacing: -0.03em; }
+  .pv-title:focus { outline: none; }
+  .pv-count { font-family: var(--mono); font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+  .pv .field-note { margin: 0 0 20px; max-width: 720px; }
+  .places-search { margin: 0 0 14px; max-width: 420px; }
+  .places-search .input-text { padding: 13px 14px; font-size: 16px; border-color: #b8bfc7; }
   .places-empty {
     padding: 18px;
     border: 1px dashed var(--line);
@@ -571,6 +608,8 @@
     .link-row { flex-direction: column; }
     .link-row .btn { width: 100%; }
     .cat-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    .cat-cards { grid-template-columns: 1fr 1fr; }
+    .pv-title { font-size: 30px; }
     .cat-tab { text-align: left; }
     .order-move { padding: 6px 9px; }
   }
@@ -581,6 +620,7 @@
 </head>
 <body>
 <main>
+<div id="viewMain">
   <header class="hero">
     <span class="pill">PLACES → ROUTE</span>
     <h1>놀러 가는 날 동선</h1>
@@ -653,9 +693,24 @@
     <div class="reg-head">
       <span class="req-label" id="regTitle">02 / 장소 등록</span>
       <h2>내 장소 관리</h2>
-      <p class="reg-sub">카테고리를 고르면 저장된 장소의 이름과 주소가 보여요. 장소를 추가·삭제할 수 있고, 등록한 장소는 이 브라우저에 계속 남아요.</p>
-      <p class="field-note">좌표가 있는 장소만 기준 판정에 들어가요. 집에서 걸리는 시간은 실행할 때 조회해요. 빠진 장소는 카드에 ‘기준 판정 제외’로 표시하고, 직접 추가에서 보완하면 판정에 들어가요.</p>
+      <p class="reg-sub">카테고리를 누르면 그 카테고리의 장소 화면으로 넘어가요. 장소를 추가·삭제할 수 있고, 등록한 장소는 이 브라우저에 계속 남아요.</p>
     </div>
+    <div class="cat-cards" id="catCards">
+      <a class="cat-card" href="#/places/restaurant"><span class="cat-em">카테고리 ①</span><strong>식당</strong><span class="cat-count" data-count-for="restaurant"></span><span class="cat-go">장소 보기 →</span></a>
+      <a class="cat-card" href="#/places/cafe"><span class="cat-em">카테고리 ②</span><strong>카페</strong><span class="cat-count" data-count-for="cafe"></span><span class="cat-go">장소 보기 →</span></a>
+      <a class="cat-card" href="#/places/bar"><span class="cat-em">카테고리 ③</span><strong>요리주점(술집)</strong><span class="cat-count" data-count-for="bar"></span><span class="cat-go">장소 보기 →</span></a>
+      <a class="cat-card" href="#/places/play"><span class="cat-em">카테고리 ④</span><strong>놀거리</strong><span class="cat-count" data-count-for="play"></span><span class="cat-go">장소 보기 →</span></a>
+    </div>
+  </section>
+</div>
+
+  <section class="pv" id="viewPlaces" aria-label="장소 화면" hidden>
+    <div class="pv-top">
+      <a class="pv-back" href="#register">← 돌아가기</a>
+      <span class="req-label">02 / 장소 등록</span>
+    </div>
+    <h2 class="pv-title" id="placesTitle" tabindex="-1"><span id="placesCatLabel">식당</span> <span class="pv-count" id="placesCount"></span></h2>
+    <p class="field-note">좌표가 있는 장소만 기준 판정에 들어가요. 집에서 걸리는 시간은 실행할 때 조회해요. 빠진 장소는 카드에 제외 이유가 나오고, 직접 추가에서 보완하면 판정에 들어가요.</p>
 
       <div class="cat-tabs" id="catTabs" role="tablist" aria-label="장소 카테고리 선택">
         <button type="button" class="cat-tab active" role="tab" id="tab-restaurant" aria-selected="true" aria-controls="placesPanel" data-cat="restaurant">
@@ -672,12 +727,13 @@
         </button>
       </div>
 
+      <div class="places-search">
+        <label class="req-label" for="placeSearch">상호명 검색</label>
+        <input type="search" id="placeSearch" class="input-text" placeholder="가게 이름을 입력하세요" autocomplete="off">
+      </div>
+
       <div id="placesPanel" role="tabpanel" aria-labelledby="tab-restaurant">
-        <p class="places-head"><strong id="placesCatLabel">식당</strong>에 저장된 장소 <span id="placesCount"></span></p>
         <div class="places-list" id="placesList"></div>
-        <div class="places-more" id="placesMore" hidden>
-          <button type="button" class="btn secondary" id="placesMoreBtn" aria-expanded="false"></button>
-        </div>
       </div>
 
       <div class="link-box">
@@ -1208,33 +1264,29 @@
     });
     placesPanel.setAttribute("aria-labelledby", "tab-" + activeCat);
     placesCatLabel.textContent = CAT_LABEL[activeCat];
-    placesCount.textContent = getPlaces(activeCat).length + "곳";
     CATEGORIES.forEach(function (c) {
-      var counter = catTabs.querySelector('[data-count-for="' + c.id + '"]');
-      if (counter) counter.textContent = getPlaces(c.id).length + "곳";
+      document.querySelectorAll('[data-count-for="' + c.id + '"]').forEach(function (counter) {
+        counter.textContent = getPlaces(c.id).length + "곳";
+      });
     });
   }
 
-  var PLACE_PREVIEW = 6;          // 처음에 보여 줄 장소 수
-  var expandedCats = {};          // 카테고리별로 전체 보기 상태를 기억해요
-  var placesMore = document.getElementById("placesMore");
-  var placesMoreBtn = document.getElementById("placesMoreBtn");
+  var placeSearch = document.getElementById("placeSearch");
 
   function renderPlaces() {
     var all = getPlaces(activeCat);
+    var query = placeSearch.value.trim().toLowerCase();
+    var shown = query === "" ? all : all.filter(function (p) {
+      return String(p.name).toLowerCase().indexOf(query) >= 0;
+    });
+    placesCount.textContent = query === "" ? all.length + "곳" : "검색 결과 " + shown.length + "곳 · 전체 " + all.length + "곳";
     if (all.length === 0) {
       placesList.innerHTML = '<p class="places-empty">이 카테고리에 저장된 장소가 없어요. 아래 ‘직접 추가’에서 이름과 주소를 입력해 추가해 주세요.</p>';
-      placesMore.hidden = true;
       return;
     }
-    var expanded = !!expandedCats[activeCat];
-    var shown = expanded ? all : all.slice(0, PLACE_PREVIEW);
-    if (all.length > PLACE_PREVIEW) {
-      placesMore.hidden = false;
-      placesMoreBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
-      placesMoreBtn.textContent = expanded ? "접기" : "전체 " + all.length + "곳 보기 (+" + (all.length - PLACE_PREVIEW) + ")";
-    } else {
-      placesMore.hidden = true;
+    if (shown.length === 0) {
+      placesList.innerHTML = '<p class="places-empty">‘' + esc(placeSearch.value.trim()) + '’에 맞는 장소가 없어요.</p>';
+      return;
     }
     placesList.innerHTML = shown.map(function (place) {
       var check = isPlaceUsable(place);
@@ -1252,11 +1304,7 @@
     }).join("");
   }
 
-  placesMoreBtn.addEventListener("click", function () {
-    expandedCats[activeCat] = !expandedCats[activeCat];
-    renderPlaces();
-    if (!expandedCats[activeCat]) placesPanel.scrollIntoView({ block: "nearest" });
-  });
+  placeSearch.addEventListener("input", renderPlaces);
 
   function markChanged() {
     if (!lastValidRun) return;
@@ -1417,8 +1465,7 @@
   catTabs.addEventListener("click", function (event) {
     var tab = event.target.closest(".cat-tab");
     if (!tab) return;
-    activeCat = tab.getAttribute("data-cat");
-    renderAll();
+    goPlaces(tab.getAttribute("data-cat"));
   });
 
   catTabs.addEventListener("keydown", function (event) {
@@ -1428,9 +1475,8 @@
     if (current < 0) return;
     var next = event.key === "ArrowRight" ? (current + 1) % tabs.length : (current - 1 + tabs.length) % tabs.length;
     event.preventDefault();
+    goPlaces(tabs[next].getAttribute("data-cat"));
     tabs[next].focus();
-    activeCat = tabs[next].getAttribute("data-cat");
-    renderAll();
   });
 
   // ---------- 링크 확인(시연 수준) ----------
@@ -1891,8 +1937,43 @@
     });
   });
 
+  // ---------- 화면 전환(주소 뒤 #/places/카테고리) ----------
+  var viewMain = document.getElementById("viewMain");
+  var viewPlaces = document.getElementById("viewPlaces");
+
+  function goPlaces(cat) {
+    location.hash = "#/places/" + cat;
+  }
+
+  function route() {
+    var m = location.hash.match(/^#\/places\/(restaurant|cafe|bar|play)$/);
+    if (m) {
+      var entering = viewPlaces.hidden || m[1] !== activeCat;
+      if (m[1] !== activeCat) placeSearch.value = "";
+      activeCat = m[1];
+      viewMain.hidden = true;
+      viewPlaces.hidden = false;
+      renderAll();
+      if (entering) {
+        window.scrollTo(0, 0);
+        document.getElementById("placesTitle").focus({ preventScroll: true });
+      }
+    } else {
+      var wasPlaces = !viewPlaces.hidden;
+      viewPlaces.hidden = true;
+      viewMain.hidden = false;
+      renderAll();
+      var target = location.hash.length > 1 && location.hash.indexOf("#/") !== 0
+        ? document.getElementById(location.hash.slice(1)) : null;
+      if (!target && wasPlaces) target = document.getElementById("register");
+      if (target) target.scrollIntoView();
+    }
+  }
+
+  window.addEventListener("hashchange", route);
+
   // ---------- 시작 ----------
-  renderAll();
+  route();
 })();
 </script>
 </body>
