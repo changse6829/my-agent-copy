@@ -178,11 +178,36 @@ function Get-Home($config) {
   return $null
 }
 
+# --- usage:start (ODsay 하루 조회 횟수. 재시작해도 이어지게 파일에 저장해요)
+$UsageFile = Join-Path $PSScriptRoot 'odsay-usage.json'
+$DailyLimit = 30
+$StopAt = 28
+function Get-Usage {
+  $today = (Get-Date).ToString('yyyy-MM-dd')
+  try {
+    if (Test-Path -LiteralPath $UsageFile) {
+      $u = Get-Content -LiteralPath $UsageFile -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ($u.date -eq $today) { return @{ date = $today; count = [int]$u.count } }
+    }
+  } catch {}
+  return @{ date = $today; count = 0 }
+}
+function Add-Usage {
+  $u = Get-Usage
+  $u.count = $u.count + 1
+  [IO.File]::WriteAllText($UsageFile, (ConvertTo-Json $u -Compress), (New-Object Text.UTF8Encoding($false)))
+}
+# --- usage:end
+
 function Get-Minutes([double]$Lat, [double]$Lng) {
   $config = Read-Config
   if (-not $config -or -not $config.odsayKey) { return @{ error = '설정 파일(route-config.json)에 ODsay 키를 넣어 주세요.'; fatal = $true } }
   $from = Get-Home $config
   if (-not $from) { return @{ error = '설정 파일(route-config.json)에 집 위치(homeLink 또는 homeLat·homeLng)를 넣어 주세요.'; fatal = $true } }
+  if ((Get-Usage).count -ge $StopAt) {
+    return @{ error = "오늘 ODsay 조회를 $((Get-Usage).count)회 써서 멈췄어요(하루 한도 $DailyLimit회). 내일 다시 해 주세요."; fatal = $true }
+  }
+  Add-Usage
   $query = 'SX={0}&SY={1}&EX={2}&EY={3}' -f $from.lng.ToString($inv), $from.lat.ToString($inv), $Lng.ToString($inv), $Lat.ToString($inv)
   $data = Get-Json "$($OdsayApi)?$query&apiKey=$([Uri]::EscapeDataString($config.odsayKey))"
   if ($data.error) {
@@ -234,8 +259,16 @@ while ($listener.IsListening) {
     try {
       if ($path -eq '/api/import') { $result = @{ places = @(Get-Places $q.link) } }
       elseif ($path -eq '/api/hours') { $result = @{ hours = (Get-Hours $q.sid) } }
+      elseif ($path -eq '/api/home') {
+        # ODsay를 부르지 않고 집 위치만 알려 줘요. 앱이 저장된 시간이 지금 집 기준인지 확인하는 데 써요.
+        $config = Read-Config
+        $from = if ($config) { Get-Home $config } else { $null }
+        if (-not $from) { $result = @{ error = '설정 파일(route-config.json)에 집 위치(homeLink 또는 homeLat·homeLng)를 넣어 주세요.'; fatal = $true } }
+        else { $result = @{ lat = $from.lat; lng = $from.lng } }
+      }
       elseif ($path -eq '/api/time') { $result = Get-Minutes ([double]::Parse($q.lat, $inv)) ([double]::Parse($q.lng, $inv)) }
       else { $result = @{ error = '없는 요청이에요.' } }
+      if ($path -eq '/api/home' -or $path -eq '/api/time') { $result.used = (Get-Usage).count; $result.limit = $DailyLimit }
     }
     catch { $result = @{ error = $_.Exception.Message; fatal = $true } }
     Send $context 'application/json' (ConvertTo-Json -InputObject $result -Depth 5 -Compress)

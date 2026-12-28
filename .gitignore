@@ -3,3 +3,4 @@ github-publish/
 *.mp4
 *.mov
 .DS_Store
+helper/odsay-usage.json

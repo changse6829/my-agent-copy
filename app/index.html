@@ -669,6 +669,7 @@
       </div>
       <div class="req-run">
         <button type="button" class="btn run-btn" id="runBtn">동선 만들기</button>
+        <p class="hint" id="quotaText"></p>
       </div>
     </div>
     <div class="req-cats">
@@ -1526,7 +1527,7 @@
     }
     return fetch(path, { headers: { "X-Route": "1" } }).then(function (res) {
       return res.json().then(function (body) {
-        if (body.error) { var err = new Error(body.error); err.fatal = body.fatal; throw err; }
+        if (body.error) { var err = new Error(body.error); err.fatal = body.fatal; err.used = body.used; err.limit = body.limit; throw err; }
         return body;
       });
     });
@@ -1752,8 +1753,10 @@
   // 판정 순서: 기준 1·2(제약조건) → 기준 3 → 기준 4. 1·2에서 막히면 3·4는 미확인이에요.
   var MAX_MIN = RouteLogic.FIRST_SEGMENT_MAX_MIN;
   var MAX_KM = RouteLogic.INTER_PLACE_MAX_KM;
-  var MAX_LOOKUPS = 30;
-  var timeCache = {};
+  var RUN_LOOKUPS = 8;      // 한 번 실행에 새로 조회하는 최대 곳 수(하루 한도 30회 아끼기)
+  var WALK_KM = 0.7;        // 직선 700m 이내는 ODsay 없이 도보로 계산
+  var FAR_KM = 100;         // 직선 100km 넘으면 90분 대중교통으로 어렵다고 보고 조회 안 함
+  var TOO_FAR_MIN = 9999;
 
   function km(a, b) { return RouteLogic.distanceKm(a, b); }
 
@@ -1791,23 +1794,96 @@
   }
 
   // 집에서 걸리는 시간을 채워요. 예시 장소처럼 값이 있으면 그대로 써요.
+  // 1) 저장해 둔 시간(브라우저)을 먼저 써요. 2) 없는 곳만 랜덤 순서로 하나씩 조회하고,
+  // 90분 이내가 하나라도 있으면 거기서 멈춰요(조회 횟수 절약).
+  var TIME_STORE_KEY = "route.homeTimes.v1";
+  function homeId(h) { return h.lat.toFixed(5) + "," + h.lng.toFixed(5); }
+  function loadTimeStore() {
+    try { var s = JSON.parse(localStorage.getItem(TIME_STORE_KEY) || "null"); if (s && s.times) return s; } catch (e) {}
+    return { home: null, times: {} };
+  }
+  function saveTimeStore() {
+    try { localStorage.setItem(TIME_STORE_KEY, JSON.stringify(timeStore)); } catch (e) {}
+  }
+  var timeStore = loadTimeStore();
+
+  function shuffled(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  var homeInfo = null;
+  var lookupInfo = { capped: false, untried: 0, looked: 0 };
+
+  function showQuota(used, limit) {
+    var el = document.getElementById("quotaText");
+    if (el && isNumber(used)) el.textContent = "ODsay 오늘 조회 " + used + "/" + limit + "회";
+  }
+  // 앱을 열 때 사용량을 보여 줘요(ODsay 조회 아님).
+  function refreshQuota() {
+    if (location.protocol === "file:") return;
+    api("/api/home").then(function (h) { showQuota(h.used, h.limit); }).catch(function () {});
+  }
+
+  // 집에서 장소까지 직선거리(km). 서버의 도보 계산과 같은 근사식이에요.
+  function homeKm(h, p) {
+    var dy = (p.lat - h.lat) * 111.0;
+    var dx = (p.lng - h.lng) * 111.0 * Math.cos(h.lat * Math.PI / 180);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
   function lookupTimes(list) {
-    var chain = Promise.resolve();
-    list.slice(0, MAX_LOOKUPS).forEach(function (p) {
-      chain = chain.then(function () {
-        if (isNumber(p.fromStartMin) || !isNumber(p.lat)) return;
-        var key = p.lat + "," + p.lng;
-        if (timeCache[key]) { Object.assign(p, timeCache[key]); return; }
-        return api("/api/time?lat=" + p.lat + "&lng=" + p.lng).then(function (body) {
-          timeCache[key] = { fromStartMin: body.minutes, firstMode: body.mode };
-          Object.assign(p, timeCache[key]);
-        }).catch(function (e) {
-          if (e.fatal !== false) throw e;
-          p.timeError = e.message;
+    lookupInfo = { capped: false, untried: 0, looked: 0 };
+    var targets = list.filter(function (p) { return !isNumber(p.fromStartMin) && isNumber(p.lat); });
+    if (!targets.length) return Promise.resolve();
+    // 집 위치를 알아 와요. 바뀌었으면 저장해 둔 시간은 못 써요. (ODsay 조회 아님)
+    return api("/api/home").then(function (h) {
+      homeInfo = h;
+      showQuota(h.used, h.limit);
+      var id = homeId(h);
+      if (timeStore.home !== id) { timeStore = { home: id, times: {} }; saveTimeStore(); }
+    }).then(function () {
+      targets.forEach(function (p) {
+        var hit = timeStore.times[p.lat + "," + p.lng];
+        if (hit) { Object.assign(p, hit); return; }
+        var d = homeKm(homeInfo, p);
+        if (d <= WALK_KM) {            // E. 가까우면 걸어서
+          p.fromStartMin = Math.max(1, Math.ceil(d / 4 * 60));
+          p.firstMode = "도보";
+        } else if (d > FAR_KM) {       // F. 너무 멀면 조회 없이 제외
+          p.fromStartMin = TOO_FAR_MIN;
+          p.tooFar = true;
+          p.farKm = Math.round(d);
+        }
+      });
+      var done = function () {
+        return list.some(function (p) { return isNumber(p.fromStartMin) && p.fromStartMin <= MAX_MIN; });
+      };
+      var pending = shuffled(targets.filter(function (p) { return !isNumber(p.fromStartMin); }));
+      var chain = Promise.resolve();
+      pending.forEach(function (p) {
+        chain = chain.then(function () {
+          if (done()) return;
+          if (lookupInfo.looked >= RUN_LOOKUPS) { lookupInfo.capped = true; lookupInfo.untried++; return; }
+          lookupInfo.looked++;
+          return api("/api/time?lat=" + p.lat + "&lng=" + p.lng).then(function (body) {
+            showQuota(body.used, body.limit);
+            var rec = { fromStartMin: body.minutes, firstMode: body.mode };
+            timeStore.times[p.lat + "," + p.lng] = rec;
+            saveTimeStore();
+            Object.assign(p, rec);
+          }).catch(function (e) {
+            showQuota(e.used, e.limit);
+            if (e.fatal !== false) throw e;
+            p.timeError = e.message;
+          });
         });
       });
+      return chain;
     });
-    return chain;
   }
 
   function judge(data) {
@@ -1842,7 +1918,11 @@
         c1 = { status: PASS, basis: "90분 이내인 " + CAT_LABEL[firstCat] + " 장소가 있어요." };
       } else if (known.length === candidates.length && known.length) {
         var fast = known.slice().sort(function (a, b) { return a.fromStartMin - b.fromStartMin; })[0];
-        c1 = { status: FAIL, basis: "1구간(집 → " + CAT_LABEL[firstCat] + ")이 1시간 30분 이내 조건에 막혔어요. 가장 빠른 " + fast.name + "도 " + fast.fromStartMin + "분이에요." };
+        c1 = { status: FAIL, basis: "1구간(집 → " + CAT_LABEL[firstCat] + ")이 1시간 30분 이내 조건에 막혔어요. 가장 빠른 " + fast.name + (fast.tooFar
+          ? "도 직선 " + fast.farKm + "km라 너무 멀어서 조회하지 않았어요."
+          : "도 " + fast.fromStartMin + "분이에요.") };
+      } else if (lookupInfo.capped) {
+        c1 = { status: UNKNOWN, basis: "1구간(집 → " + CAT_LABEL[firstCat] + "): " + lookupInfo.looked + "곳을 새로 확인했지만 90분 이내가 없어요. 아직 " + lookupInfo.untried + "곳을 안 봤어요." };
       } else {
         var failedLookup = candidates.filter(function (p) { return p.timeError; })[0];
         c1 = { status: UNKNOWN, basis: "1구간(집 → " + CAT_LABEL[firstCat] + ") 시간을 모두 확인하지는 못했고, 확인한 곳 중 90분 이내는 없어요." +
@@ -1856,7 +1936,8 @@
         return {
           status: c1.status === FAIL || c2.status === FAIL ? FAIL : UNKNOWN,
           blocked: failed.map(function (c) { return c.basis; }).join(" / "),
-          route: null, criteria: [c1, c2, skip, skip]
+          route: null, criteria: [c1, c2, skip, skip],
+          retry: distance.ok && !within.length && lookupInfo.capped
         };
       }
 
@@ -1864,7 +1945,7 @@
       data.selectedCategories.forEach(function (id) { lists[id] = data.placesByCategory[id]; });
       lists[firstCat] = within;
       var result = RouteLogic.buildRoute({ departure: data.departure, selectedCategories: data.selectedCategories, placesByCategory: lists });
-      var route = result.routes[0];
+      var route = result.routes[Math.floor(Math.random() * result.routes.length)];
       if (!route) return { status: FAIL, blocked: result.blockedCondition, route: null, criteria: [c1, c2, skip, skip] };
       if (route.places[0].firstMode) route.segments[0].mode = route.places[0].firstMode;
 
@@ -1940,12 +2021,15 @@
     } else {
       html += '<p>막힌 조건: ' + esc(judged.blocked) + '</p>';
     }
+    if (judged.retry) html += '<p class="check-note"><button type="button" class="btn small" id="moreBtn">더 찾아보기</button></p>';
     html += '<ul class="criteria" aria-label="기준 확인">' + judged.criteria.map(function (c, i) {
       return '<li><strong>' + (i + 1) + '. ' + CRITERIA_NAMES[i] + ' — ' + esc(c.status) + '</strong><br>' + esc(c.basis) + '</li>';
     }).join("") + '</ul>';
     checkPanel.hidden = false;
     checkPanel.className = "check-panel " + (judged.status === "통과" ? "ok" : judged.status === "불통과" ? "err" : "unk");
     checkPanel.innerHTML = html;
+    var more = document.getElementById("moreBtn");
+    if (more) more.addEventListener("click", function () { document.getElementById("runBtn").click(); });
   }
 
   function showCheckPanel(message) {
@@ -2019,6 +2103,8 @@
       showCheckPanel("미확인: 시간을 조회하지 못했어요. " + e.message);
     }).then(function () { runButton.disabled = false; });
   });
+
+  refreshQuota();
 
   function handleInputChange() {
     if (visitDate.value !== "") visitDateError.textContent = "";
