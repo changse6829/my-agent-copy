@@ -409,8 +409,27 @@
     overflow: hidden;
   }
   .route-stop .order-num { width: 28px; height: 28px; }
+  .tl-step:not(.is-start) .tl-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .check-panel.ok .tl-step:not(.is-start) .tl-link::after { background: var(--lime); }
+  /* 교통편 칩은 카드 사이(칸 사이 경계)의 점선 위에 놓아요 */
+  .tl-link .leg-chip {
+    position: absolute;
+    left: -7px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
   .leg-chip {
-    position: relative;
     display: block;
     max-width: 100%;
     padding: 6px 12px;
@@ -508,7 +527,8 @@
     .tl-link { height: 48px; justify-content: flex-start; padding-left: 14px; }
     .tl-link::before { top: 0; bottom: 0; left: 28px; right: auto; border-top: 0; border-left: 1px dashed #8b949e; }
     .tl-step.is-last .tl-link::before { right: auto; bottom: 0; }
-    .tl-link .leg-chip { margin-left: 28px; text-align: left; }
+    .tl-link .leg-chip { position: relative; left: auto; top: auto; transform: none; margin-left: 28px; text-align: left; }
+    .tl-step:not(.is-start) .tl-link::after { display: none; }
     .check-panel.ok .tl-link::before { border-left-color: #4a525c; }
     .check-panel.ok .criteria { grid-template-columns: 1fr 1fr; }
   }
