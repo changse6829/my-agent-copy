@@ -51,9 +51,113 @@ function Get-Places([string]$Link) {
   $data = Get-Json "$NaverApi/$($Matches[1])/bookmarks?start=0&limit=500"
   if ($null -eq $data.bookmarkList) { throw '장소 목록을 읽지 못했어요.' }
   return @($data.bookmarkList | Where-Object { $_.name -and $_.px -and $_.py } | ForEach-Object {
-    @{ name = $_.name; address = [string]$_.address; lng = $_.px; lat = $_.py }
+    @{ name = $_.name; address = [string]$_.address; lng = $_.px; lat = $_.py; sid = [string]$_.sid }
   })
 }
+
+# --- hours:begin
+# 장소 페이지(m.place.naver.com)에서 요일별 영업 정보를 읽어요(비공식 경로라 형식이 바뀌면 '미확인'이 돼요).
+# 결과: state = known | unknown, days = 일~토 7칸('open' | 'closed' | $null), dated = 날짜별('yyyy-MM-dd') 정보.
+# 공휴일·임시휴무·영업 시간은 보지 않아요.
+$script:DayIndex = @{ '일' = 0; '월' = 1; '화' = 2; '수' = 3; '목' = 4; '금' = 5; '토' = 6 }
+
+function Get-JsonBlock([string]$Text, [int]$Start) {
+  # Start 위치의 [ 또는 { 부터 짝이 맞는 곳까지 잘라요(문자열 안의 괄호는 건너뛰어요).
+  $open = $Text[$Start]
+  $close = if ($open -eq '[') { ']' } else { '}' }
+  $depth = 0; $inStr = $false; $skip = $false
+  for ($i = $Start; $i -lt $Text.Length; $i++) {
+    $c = $Text[$i]
+    if ($inStr) {
+      if ($skip) { $skip = $false }
+      elseif ($c -eq '\') { $skip = $true }
+      elseif ($c -eq '"') { $inStr = $false }
+      continue
+    }
+    if ($c -eq '"') { $inStr = $true }
+    elseif ($c -eq $open) { $depth++ }
+    elseif ($c -eq $close) { $depth--; if ($depth -eq 0) { return $Text.Substring($Start, $i - $Start + 1) } }
+  }
+  return $null
+}
+
+function Get-DayIndexes([string]$Label) {
+  $l = [regex]::Replace($Label, '\(.*?\)', '').Trim()
+  if ($l -match '매일') { return @(0, 1, 2, 3, 4, 5, 6) }
+  if ($l -match '평일') { return @(1, 2, 3, 4, 5) }
+  if ($l -match '주말') { return @(0, 6) }
+  $chars = @([regex]::Matches($l, '[일월화수목금토]') | ForEach-Object { $_.Value })
+  if ($chars.Count -eq 2 -and $l -match '[~\-]') {
+    $order = @('월', '화', '수', '목', '금', '토', '일')
+    $i = [Array]::IndexOf($order, $chars[0]); $b = [Array]::IndexOf($order, $chars[1])
+    $res = @()
+    while ($true) { $res += $script:DayIndex[$order[$i]]; if ($i -eq $b) { break }; $i = ($i + 1) % 7 }
+    return $res
+  }
+  return @($chars | ForEach-Object { $script:DayIndex[$_] })
+}
+
+function ConvertTo-Hours([string]$Html) {
+  $unknown = @{ state = 'unknown' }
+  $key = '"newBusinessHours":'
+  $at = $Html.IndexOf($key)
+  if ($at -lt 0) { return $unknown }
+  $start = $at + $key.Length
+  if ($start -ge $Html.Length -or $Html[$start] -ne '[') { return $unknown }
+  $json = Get-JsonBlock $Html $start
+  if (-not $json) { return $unknown }
+  try { $schedules = @($json | ConvertFrom-Json) } catch { return $unknown }
+  if ($schedules.Count -eq 0) { return $unknown }
+
+  $today = [datetime]::Today
+  $merged = @($null, $null, $null, $null, $null, $null, $null)
+  $dated = @{}
+  foreach ($sch in $schedules) {
+    $days = @($null, $null, $null, $null, $null, $null, $null)
+    foreach ($h in @($sch.businessHours)) {
+      $label = [string]$h.day
+      $desc = [string]$h.description
+      $state = $null
+      if ($h.businessHours -and $h.businessHours.start -and $h.businessHours.end) { $state = 'open' }
+      elseif ($desc -match '휴무') { $state = 'closed' }
+      if ($null -eq $state) { continue }
+      # 날짜가 붙은 요일(예: 금(1/1))은 그 날짜만의 정보예요. 휴일 설명이 붙으면 평소 요일 정보로는 쓰지 않아요.
+      $regular = (-not $desc) -or ($desc -match '정기휴무')
+      if ($label -match '\((\d{1,2})/(\d{1,2})\)') {
+        $m = [int]$Matches[1]; $d = [int]$Matches[2]
+        try {
+          $date = New-Object DateTime($today.Year, $m, $d)
+          if ($date -lt $today.AddDays(-1)) { $date = $date.AddYears(1) }
+          $dk = $date.ToString('yyyy-MM-dd')
+          if ($dated[$dk] -ne 'open') { $dated[$dk] = $state }
+        } catch { }
+        if (-not $regular) { continue }
+      }
+      foreach ($idx in (Get-DayIndexes $label)) { $days[$idx] = $state }
+    }
+    for ($i = 0; $i -lt 7; $i++) {
+      if ($days[$i] -eq 'open') { $merged[$i] = 'open' }
+      elseif ($days[$i] -eq 'closed' -and $merged[$i] -ne 'open') { $merged[$i] = 'closed' }
+    }
+  }
+  $anyKnown = ($merged | Where-Object { $_ }).Count -gt 0
+  if (-not $anyKnown -and $dated.Count -eq 0) { return $unknown }
+  return @{ state = 'known'; days = $merged; dated = $dated; fetchedAt = (Get-Date -Format 'yyyy-MM-dd') }
+}
+
+function Get-Hours([string]$Sid) {
+  if ($Sid -notmatch '^\d{1,20}$') { return @{ state = 'unknown' } }
+  try {
+    $client = New-Object Net.WebClient
+    $client.Encoding = [Text.Encoding]::UTF8
+    $client.Headers['User-Agent'] = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1'
+    $html = $client.DownloadString("https://m.place.naver.com/place/$Sid/home")
+  } catch { return @{ state = 'unknown' } }
+  # 서버에 부담을 주지 않게 요청 사이에 잠깐 쉬어요.
+  Start-Sleep -Milliseconds 300
+  return ConvertTo-Hours $html
+}
+# --- hours:end
 
 function Read-Config {
   if (-not (Test-Path -LiteralPath $ConfigFile)) { return $null }
@@ -129,6 +233,7 @@ while ($listener.IsListening) {
     }
     try {
       if ($path -eq '/api/import') { $result = @{ places = @(Get-Places $q.link) } }
+      elseif ($path -eq '/api/hours') { $result = @{ hours = (Get-Hours $q.sid) } }
       elseif ($path -eq '/api/time') { $result = Get-Minutes ([double]::Parse($q.lat, $inv)) ([double]::Parse($q.lng, $inv)) }
       else { $result = @{ error = '없는 요청이에요.' } }
     }

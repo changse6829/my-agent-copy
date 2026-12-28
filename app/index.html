@@ -160,6 +160,9 @@
   }
   .badge.ok { background: var(--ok-soft); color: var(--ok); }
   .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.unk { margin-left: 6px; padding: 1px 8px; font-size: 11px; font-weight: 400; vertical-align: 2px; background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+  .stop-flag { margin-top: 6px; display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; color: var(--muted); }
+  .check-panel.ok .stop-flag { border-color: #5a4a22; background: #2a2412; color: #f2c26b; }
   .place-del {
     flex-shrink: 0;
     background: none;
@@ -790,7 +793,7 @@
 
   <p class="footer-note">
     장소 목록은 네이버 지도의 비공식 공유 목록 주소에서 읽고, 집에서 걸리는 시간은 ODsay 대중교통 길찾기로 조회해요. 장소 사이 거리는 직선거리예요.
-    영업시간·휴무일·실시간 교통은 확인하지 않아요.
+    영업 요일은 네이버 장소 정보에서 읽고(공휴일·임시휴무·영업 시간은 확인하지 않아요), 실시간 교통도 확인하지 않아요.
   </p>
 </main>
 
@@ -1206,15 +1209,50 @@
     return places[catId] || [];
   }
 
+  function findPlace(id) {
+    var found = null;
+    Object.keys(places).forEach(function (cat) {
+      places[cat].forEach(function (p) { if (p.id === id) found = p; });
+    });
+    return found;
+  }
+
   function getUsablePlaces(catId) {
     return getPlaces(catId).filter(function (p) { return isPlaceUsable(p).usable; });
   }
 
+  function hasCoords(place) {
+    return (isNumber(place.x) && isNumber(place.y)) || (isNumber(place.lat) && isNumber(place.lng));
+  }
+
+  var WEEKDAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function selectedDateValue() {
+    return (typeof visitDate !== "undefined" && visitDate) ? visitDate.value : "";
+  }
+
+  function weekdayOf(dateValue) {
+    var parts = String(dateValue).split("-");
+    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay();
+  }
+
+  // 방문 날짜에 영업하는지: "open" | "closed" | "unknown". 요일 정보만 보고, 공휴일·임시휴무·시간은 보지 않아요.
+  function openStatus(place, dateValue) {
+    if (!dateValue) return "unknown";
+    var h = place.hours;
+    if (!h || h.state !== "known") return "unknown";
+    if (h.dated && h.dated[dateValue]) return h.dated[dateValue];
+    var v = h.days && h.days[weekdayOf(dateValue)];
+    return v === "open" || v === "closed" ? v : "unknown";
+  }
+
   function isPlaceUsable(place) {
-    var hasXY = isNumber(place.x) && isNumber(place.y);
-    var hasLatLng = isNumber(place.lat) && isNumber(place.lng);
-    if (!hasXY && !hasLatLng) {
+    if (!hasCoords(place)) {
       return { usable: false, reason: "좌표가 없어서 기준 판정에서 제외돼요. 네이버 링크로 추가하거나 x·y(km)를 채워 주세요." };
+    }
+    var dateValue = selectedDateValue();
+    if (openStatus(place, dateValue) === "closed") {
+      return { usable: false, closed: true, reason: "방문일(" + WEEKDAY_NAMES[weekdayOf(dateValue)] + "요일)에 휴무라서 제외돼요." };
     }
     return { usable: true, reason: "" };
   }
@@ -1294,7 +1332,9 @@
       return (
         '<div class="place-card' + stateClass + '" data-place-id="' + place.id + '">' +
           '<div class="place-info">' +
-            '<div class="place-name">' + esc(place.name) + '</div>' +
+            '<div class="place-name">' + esc(place.name) +
+              (check.usable && selectedDateValue() && openStatus(place, selectedDateValue()) === "unknown"
+                ? ' <span class="badge unk">영업 여부 미확인</span>' : '') + '</div>' +
             '<div class="place-addr">' + esc(place.address) + '</div>' +
             (check.usable ? "" : '<div class="place-meta">' + esc(check.reason) + '</div>') +
           '</div>' +
@@ -1498,6 +1538,35 @@
     linkNotice.textContent = text;
   }
 
+  // 장소마다 네이버 장소 페이지에서 요일별 영업 정보를 읽어 장소와 함께 저장해요(도우미 서버가 대신 읽어요).
+  function loadHours(list, prefix) {
+    var total = list.length;
+    if (total === 0) return Promise.resolve();
+    var done = 0;
+    function finish() {
+      var known = list.filter(function (p) { return p.hours && p.hours.state === "known"; }).length;
+      markChanged();
+      renderAll();
+      showNotice("info", prefix + " 영업 요일을 확인했어요: " + known + "곳 확인, " + (total - known) + "곳은 영업 여부 미확인이에요.");
+    }
+    function step(i) {
+      if (i >= total) { finish(); return Promise.resolve(); }
+      showNotice("info", prefix + " 영업 요일을 확인하는 중이에요… " + (i + 1) + "/" + total);
+      return api("/api/hours?sid=" + encodeURIComponent(list[i].sid)).then(function (body) {
+        list[i].hours = body.hours || { state: "unknown" };
+        done += 1;
+        savePlaces();
+        renderPreview();
+        if (!viewPlaces.hidden) renderPlaces();
+        return step(i + 1);
+      });
+    }
+    return step(0).catch(function () {
+      savePlaces();
+      showNotice("warn", prefix + " 영업 요일 확인이 중간에 멈췄어요(" + done + "/" + total + "). 다시 ‘링크로 추가’를 누르면 이어서 확인해요.");
+    });
+  }
+
   var linkButton = document.getElementById("linkCheckBtn");
   linkButton.addEventListener("click", function () {
     var link = linkInput.value.trim();
@@ -1511,16 +1580,26 @@
         places[id] = places[id].filter(function (p) { return !p.demo; });
       });
       var added = 0;
+      var toFetch = [];
       [].concat(body.places).forEach(function (item) {
-        var exists = places[cat].some(function (p) { return p.name === item.name && p.address === item.address; });
-        if (exists) return;
-        places[cat].push({ id: nextPlaceId++, name: item.name, address: item.address, lat: Number(item.lat), lng: Number(item.lng) });
+        var existing = places[cat].find(function (p) { return p.name === item.name && p.address === item.address; });
+        if (existing) {
+          // 예전에 추가한 장소도 장소 번호가 없으면 채우고, 영업 요일을 아직 못 읽었으면 다시 읽어요.
+          if (item.sid && !existing.sid) existing.sid = String(item.sid);
+          if (existing.sid && (!existing.hours || existing.hours.state !== "known")) toFetch.push(existing);
+          return;
+        }
+        var created = { id: nextPlaceId++, name: item.name, address: item.address, lat: Number(item.lat), lng: Number(item.lng), sid: item.sid ? String(item.sid) : "" };
+        places[cat].push(created);
         added += 1;
+        if (created.sid) toFetch.push(created);
       });
       markChanged();
       renderAll();
-      showNotice("info", CAT_LABEL[cat] + "에 " + added + "곳을 추가했어요." +
-        (body.places.length > added ? " 이미 있는 " + (body.places.length - added) + "곳은 건너뛰었어요." : ""));
+      var prefix = CAT_LABEL[cat] + "에 " + added + "곳을 추가했어요." +
+        (body.places.length > added ? " 이미 있는 " + (body.places.length - added) + "곳은 건너뛰었어요." : "");
+      showNotice("info", prefix);
+      return loadHours(toFetch, prefix);
     }).catch(function (e) {
       showNotice("err", "읽지 못했어요: " + e.message);
     }).then(function () { linkButton.disabled = false; });
@@ -1642,7 +1721,7 @@
           }
           usablePlaces.push(copy);
         } else {
-          excluded.push({ id: p.id, name: p.name, category: c.id, reason: check.reason });
+          excluded.push({ id: p.id, name: p.name, category: c.id, reason: check.reason, closed: !!check.closed });
         }
       });
       usableByCategory[c.id] = usablePlaces;
@@ -1825,6 +1904,20 @@
     html += '<p class="check-note">' + esc(dateText) + '</p>';
     if (judged.route) {
       var segs = judged.route.segments;
+      var dateValue = visitDate.value;
+      var unknownStops = segs.filter(function (seg) {
+        var pl = findPlace(seg.to.id);
+        return pl && openStatus(pl, dateValue) === "unknown";
+      }).length;
+      var closedOut = currentInputData().excludedPlaces.filter(function (x) {
+        return x.closed && selectedCats.indexOf(x.category) >= 0;
+      }).length;
+      var hoursNotes = [];
+      if (closedOut > 0) hoursNotes.push("방문일 휴무로 제외한 장소 " + closedOut + "곳");
+      if (unknownStops > 0) hoursNotes.push("영업 여부 미확인 장소 " + unknownStops + "곳 포함");
+      if (hoursNotes.length > 0) {
+        html += '<p class="check-note">' + esc(hoursNotes.join(" · ")) + ' (네이버 요일 정보 기준, 공휴일·임시휴무는 반영하지 않아요)</p>';
+      }
       html += '<ol class="route-list" style="--n:' + (segs.length + 1) + '">' +
         '<li class="tl-step is-start"><div class="tl-link"><span class="tl-dot" aria-hidden="true"></span></div>' +
         '<div class="route-stop start"><div class="stop-body"><div class="stop-cat">출발</div>' +
@@ -1837,7 +1930,11 @@
           '<div class="route-stop"><div class="order-num" aria-hidden="true">' + (i + 1) + '</div><div class="stop-body">' +
           '<div class="stop-cat">' + esc(CAT_LABEL[selectedCats[i]]) + '</div>' +
           '<div class="stop-name" title="' + esc(seg.to.name) + '">' + esc(seg.to.name) + '</div>' +
-          '<div class="stop-addr" title="' + esc(seg.to.address) + '">' + esc(seg.to.address) + '</div></div></div></li>';
+          '<div class="stop-addr" title="' + esc(seg.to.address) + '">' + esc(seg.to.address) + '</div>' +
+          (function () {
+            var pl = findPlace(seg.to.id);
+            return pl && openStatus(pl, dateValue) === "unknown" ? '<div class="stop-flag">영업 여부 미확인</div>' : "";
+          })() + '</div></div></li>';
       });
       html += '</ol>';
     } else {
@@ -1885,7 +1982,12 @@
       return getUsablePlaces(catId).length === 0;
     });
     blockedCategories.forEach(function (catId) {
-      errors.push("‘" + CAT_LABEL[catId] + "’ 카테고리에 좌표가 있는 장소가 없어요. 네이버 링크로 장소를 추가해 주세요.");
+      var closedCount = getPlaces(catId).filter(function (p) { return hasCoords(p) && openStatus(p, visitDate.value) === "closed"; }).length;
+      if (closedCount > 0) {
+        errors.push("‘" + CAT_LABEL[catId] + "’ 카테고리의 장소가 모두 방문일(" + WEEKDAY_NAMES[weekdayOf(visitDate.value)] + "요일)에 휴무예요. 다른 날짜를 고르거나 장소를 추가해 주세요.");
+      } else {
+        errors.push("‘" + CAT_LABEL[catId] + "’ 카테고리에 좌표가 있는 장소가 없어요. 네이버 링크로 장소를 추가해 주세요.");
+      }
     });
 
     if (errors.length > 0) {
@@ -1920,6 +2022,7 @@
 
   function handleInputChange() {
     if (visitDate.value !== "") visitDateError.textContent = "";
+    renderPlaces();
     if (lastValidRun) {
       lastValidRun = false;
       checkPanel.hidden = true;
