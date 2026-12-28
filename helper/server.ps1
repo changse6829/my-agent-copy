@@ -15,7 +15,7 @@ $inv = [Globalization.CultureInfo]::InvariantCulture
 
 # 키와 집 위치는 프로젝트 폴더 밖(내 사용자 폴더)에 둬요. 없으면 빈 파일을 만들고 메모장으로 열어요.
 if (-not (Test-Path -LiteralPath $ConfigFile)) {
-  $template = "{`r`n  `"odsayKey`": `"`",`r`n  `"homeLink`": `"`",`r`n  `"homeLat`": null,`r`n  `"homeLng`": null`r`n}`r`n"
+  $template = "{`r`n  `"odsayKey`": `"`",`r`n  `"homeLink`": `"`",`r`n  `"homeLat`": null,`r`n  `"homeLng`": null,`r`n  `"naverMapClientId`": `"`"`r`n}`r`n"
   [IO.File]::WriteAllText($ConfigFile, $template, (New-Object Text.UTF8Encoding $false))
   if (-not $NoBrowser) { Start-Process notepad.exe $ConfigFile }
 }
@@ -265,6 +265,11 @@ while ($listener.IsListening) {
         $from = if ($config) { Get-Home $config } else { $null }
         if (-not $from) { $result = @{ error = '설정 파일(route-config.json)에 집 위치(homeLink 또는 homeLat·homeLng)를 넣어 주세요.'; fatal = $true } }
         else { $result = @{ lat = $from.lat; lng = $from.lng } }
+      }
+      elseif ($path -eq '/api/mapconfig') {
+        # 네이버 지도 Client ID는 브라우저에 공개되는 값이에요(비밀 키 아님). 설정 파일의 naverMapClientId를 그대로 알려 줘요.
+        $config = Read-Config
+        $result = @{ clientId = $(if ($config -and $config.naverMapClientId) { [string]$config.naverMapClientId } else { '' }) }
       }
       elseif ($path -eq '/api/time') { $result = Get-Minutes ([double]::Parse($q.lat, $inv)) ([double]::Parse($q.lng, $inv)) }
       else { $result = @{ error = '없는 요청이에요.' } }

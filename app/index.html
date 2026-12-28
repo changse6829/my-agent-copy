@@ -503,6 +503,13 @@
   .leg-chip .leg-rule { display: block; white-space: nowrap; font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: 0.02em; color: var(--muted); }
   .leg-chip .leg-rule::before { content: "\2713  "; color: var(--ok); font-weight: 700; }
 
+  /* 동선 지도 */
+  .route-map { margin-top: 24px; height: 360px; border-radius: 12px; overflow: hidden; background: #181b21; border: 1px solid #2b3038; position: relative; }
+  .route-map .map-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; color: #aeb6bf; font-size: 14px; line-height: 1.5; }
+  .map-pin { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--dark); color: #ffffff; border: 2px solid #ffffff; font-weight: 800; font-size: 13px; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  .map-pin.home { background: var(--lime); color: var(--dark); font-size: 12px; }
+  .map-info { padding: 8px 10px; font-size: 12px; line-height: 1.45; color: #111; }
+
   /* 통과한 결과는 어두운 패널로 보여 줘요 */
   .check-panel.ok { background: var(--dark); border-color: var(--dark); color: #ffffff; padding: 28px; }
   .check-panel.ok .tl-eyebrow { margin: 0 0 6px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--lime); }
@@ -1950,6 +1957,89 @@
 
   var CRITERIA_NAMES = ["첫 구간 1시간 30분 이내", "장소 사이 1km 이내", "카테고리마다 한 곳", "모든 구간 교통편 표시"];
 
+  // ---------- 동선 지도(네이버 지도 Dynamic Map) ----------
+  // 키(Client ID)는 도우미 서버가 route-config.json의 naverMapClientId에서 알려 줘요.
+  // 키가 없거나 file:// 로 열었으면 지도 자리에 안내만 보여 주고 나머지 화면은 그대로 써요.
+  var mapScript = null;
+  function loadNaverMap(clientId) {
+    if (window.naver && window.naver.maps) return Promise.resolve();
+    if (!mapScript) {
+      mapScript = new Promise(function (resolve, reject) {
+        window.navermap_authFailure = function () { reject(new Error("auth")); };
+        var tag = document.createElement("script");
+        tag.src = "https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=" + encodeURIComponent(clientId);
+        tag.onload = function () { window.naver && window.naver.maps ? resolve() : reject(new Error("load")); };
+        tag.onerror = function () { reject(new Error("load")); };
+        document.head.appendChild(tag);
+      });
+      mapScript.catch(function () { mapScript = null; });
+    }
+    return mapScript;
+  }
+
+  function mapMessage(box, text) {
+    box.innerHTML = '<div class="map-msg"></div>';
+    box.firstChild.textContent = text;
+  }
+
+  // 첫 번째 동선(segments) 하나만 그려요: 집 → 장소1 → 장소2 …
+  function drawRouteMap(segs) {
+    var box = document.getElementById("routeMap");
+    if (!box) return;
+    if (location.protocol === "file:") {
+      mapMessage(box, "helper 폴더의 start.bat으로 연 화면에서 지도가 보여요.");
+      return;
+    }
+    mapMessage(box, "지도를 불러오는 중이에요…");
+    var stops = [];
+    segs.forEach(function (seg, i) {
+      var pl = findPlace(seg.to.id);
+      if (pl && isNumber(pl.lat) && isNumber(pl.lng)) stops.push({ n: i + 1, lat: pl.lat, lng: pl.lng, name: seg.to.name, leg: seg.mode + " " + fmtMin(seg.minutes) });
+    });
+    Promise.all([api("/api/mapconfig"), api("/api/home").catch(function () { return null; })]).then(function (r) {
+      var clientId = r[0] && r[0].clientId, home = r[1];
+      if (!clientId) { mapMessage(box, "route-config.json에 naverMapClientId(네이버 지도 Client ID)를 넣으면 동선이 지도에 보여요."); return; }
+      if (!stops.length) { mapMessage(box, "좌표가 있는 장소가 없어서 지도에 그릴 수 없어요."); return; }
+      return loadNaverMap(clientId).then(function () {
+        if (!document.body.contains(box)) return;   // 그 사이 결과가 다시 그려졌어요
+        var maps = window.naver.maps;
+        box.innerHTML = "";
+        var pts = [];
+        if (home && isNumber(home.lat) && isNumber(home.lng)) pts.push({ n: "집", lat: home.lat, lng: home.lng, name: segs[0].from, leg: "" });
+        pts = pts.concat(stops);
+        var map = new maps.Map(box, { center: new maps.LatLng(pts[0].lat, pts[0].lng), zoom: 14 });
+        var bounds = new maps.LatLngBounds();
+        var path = [];
+        var info = new maps.InfoWindow({ borderWidth: 0, backgroundColor: "#ffffff", anchorSize: new maps.Size(8, 8) });
+        pts.forEach(function (pt) {
+          var pos = new maps.LatLng(pt.lat, pt.lng);
+          path.push(pos);
+          bounds.extend(pos);
+          var pin = document.createElement("div");
+          pin.className = "map-pin" + (pt.n === "집" ? " home" : "");
+          pin.textContent = pt.n;
+          var marker = new maps.Marker({ map: map, position: pos, icon: { content: pin, anchor: new maps.Point(14, 14) } });
+          maps.Event.addListener(marker, "click", function () {
+            var el = document.createElement("div");
+            el.className = "map-info";
+            var b = document.createElement("strong");
+            b.textContent = pt.name;
+            el.appendChild(b);
+            if (pt.leg) { el.appendChild(document.createElement("br")); el.appendChild(document.createTextNode(pt.leg)); }
+            info.setContent(el);
+            info.open(map, marker);
+          });
+        });
+        new maps.Polyline({ map: map, path: path, strokeColor: "#1f6feb", strokeWeight: 4, strokeOpacity: 0.85 });
+        if (pts.length > 1) map.fitBounds(bounds, { top: 40, right: 40, bottom: 40, left: 40 });
+      });
+    }).catch(function (e) {
+      mapMessage(box, e && e.message === "auth"
+        ? "네이버 지도 인증에 실패했어요. Client ID와 NCP 콘솔의 서비스 URL(http://localhost:8750)을 확인해 주세요."
+        : "지도를 불러오지 못했어요. " + (e && e.message ? e.message : ""));
+    });
+  }
+
   function renderResult(judged, dateText) {
     var ok = judged.status === "통과" && judged.route;
     var html = (ok ? '<p class="tl-eyebrow">// ROUTE</p>' : '') +
@@ -1990,6 +2080,7 @@
           })() + '</div></div></li>';
       });
       html += '</ol>';
+      html += '<div class="route-map" id="routeMap" aria-label="동선 지도"></div>';
     } else {
       html += '<p>막힌 조건: ' + esc(judged.blocked) + '</p>';
     }
@@ -2000,6 +2091,7 @@
     checkPanel.hidden = false;
     checkPanel.className = "check-panel " + (judged.status === "통과" ? "ok" : judged.status === "불통과" ? "err" : "unk");
     checkPanel.innerHTML = html;
+    if (judged.route) drawRouteMap(judged.route.segments);
     var more = document.getElementById("moreBtn");
     if (more) more.addEventListener("click", function () { document.getElementById("runBtn").click(); });
   }
