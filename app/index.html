@@ -546,31 +546,6 @@
   .error-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
   .error-list li { margin: 0 0 2px; }
 
-  details.data-preview {
-    margin-top: 16px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #fbfcfd;
-    padding: 10px 14px;
-  }
-  details.data-preview summary {
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-    padding: 4px 0;
-  }
-  details.data-preview pre {
-    margin: 8px 0 0;
-    padding: 12px;
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    font-size: 12px;
-    line-height: 1.55;
-    overflow: auto;
-    max-height: 320px;
-  }
   .footer-note {
     margin-top: 24px;
     padding-top: 14px;
@@ -687,10 +662,6 @@
 
     <div id="checkPanel" class="check-panel" role="status" aria-live="polite" hidden></div>
 
-    <details class="data-preview">
-      <summary>동선 계산에 넘기는 데이터 보기(buildRoute 형식)</summary>
-      <pre id="jsonPreview" aria-label="동선 계산에 넘기는 데이터"></pre>
-    </details>
   </section>
 
   <section class="reg" id="register" aria-labelledby="regTitle">
@@ -1361,7 +1332,6 @@
     renderPlaces();
     renderChips();
     renderOrderList();
-    renderPreview();
   }
 
   // ---------- 장소 추가 ----------
@@ -1557,7 +1527,6 @@
         list[i].hours = body.hours || { state: "unknown" };
         done += 1;
         savePlaces();
-        renderPreview();
         if (!viewPlaces.hidden) renderPlaces();
         return step(i + 1);
       });
@@ -1745,9 +1714,12 @@
     }, null, 2);
   }
 
-  function renderPreview() {
-    document.getElementById("jsonPreview").textContent = buildPreviewJson();
+  // 시간 88분 → "1시간 28분", 거리 0.529km → "529m"
+  function fmtMin(m) {
+    var h = Math.floor(m / 60), r = m % 60;
+    return h ? "" + h + "시간" + (r ? " " + r + "분" : "") : r + "분";
   }
+  function fmtDist(km) { return Math.round(km * 1000) + "m"; }
 
   // ---------- 동선 계산과 판정 ----------
   // 판정 순서: 기준 1·2(제약조건) → 기준 3 → 기준 4. 1·2에서 막히면 3·4는 미확인이에요.
@@ -1966,9 +1938,9 @@
         blocked: bad.map(function (c) { return c.basis; }).join(" / "),
         route: bad.length ? null : route,
         criteria: [
-          { status: PASS, basis: "첫 구간 " + route.segments[0].minutes + "분" },
+          { status: PASS, basis: "첫 구간 " + fmtMin(route.segments[0].minutes) },
           { status: PASS, basis: later.length
-            ? "가장 먼 구간 직선 " + Math.max.apply(null, later.map(function (s) { return s.distanceKm; })) + "km"
+            ? "가장 먼 구간 직선 " + fmtDist(Math.max.apply(null, later.map(function (s) { return s.distanceKm; })))
             : "장소가 한 곳이라 확인할 구간이 없어요." },
           c3, c4
         ]
@@ -2005,8 +1977,8 @@
         '<div class="stop-name" title="' + esc(segs[0].from) + '">' + esc(segs[0].from) + '</div></div></div></li>';
       segs.forEach(function (seg, i) {
         html += '<li class="tl-step' + (i === segs.length - 1 ? ' is-last' : '') + '"><div class="tl-link"><span class="leg-chip">' +
-          esc(seg.mode) + ' ' + seg.minutes + '분' +
-          (isNumber(seg.distanceKm) ? ' · ' + seg.distanceKm + 'km' : '') +
+          esc(seg.mode) + ' ' + fmtMin(seg.minutes) +
+          (isNumber(seg.distanceKm) ? ' · ' + fmtDist(seg.distanceKm) : '') +
           '<span class="leg-rule">' + (i === 0 ? "1시간 30분 이내" : "1km 이내") + '</span></span></div>' +
           '<div class="route-stop"><div class="order-num" aria-hidden="true">' + (i + 1) + '</div><div class="stop-body">' +
           '<div class="stop-cat">' + esc(CAT_LABEL[selectedCats[i]]) + '</div>' +
@@ -2115,7 +2087,6 @@
       checkPanel.className = "check-panel";
       checkPanel.innerHTML = '<p class="check-note">입력이 바뀌었어요. 다시 실행하면 확인해요.</p>';
     }
-    renderPreview();
   }
 
   visitDate.addEventListener("input", handleInputChange);
