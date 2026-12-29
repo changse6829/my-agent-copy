@@ -1,5 +1,9 @@
 github-publish/
 .env
+.env.local
+.env*.local
+.vercel
 *.mp4
 *.mov
 .DS_Store
+helper/odsay-usage.json

@@ -6,12 +6,15 @@
 <title>놀러 가는 날 동선</title>
 <style>
   :root {
-    --ink: #1f2933;
+    --ink: #111418;
     --muted: #5b6770;
-    --line: #d9dee3;
-    --soft: #f4f6f8;
-    --accent: #1f3a5f;
-    --accent-soft: #e8eef5;
+    --line: #dfe3e8;
+    --soft: #f5f6f8;
+    --accent: #111418;
+    --accent-soft: #eef0f3;
+    --lime: #e9f66b;
+    --dark: #0f1115;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
     --ok: #0f6b4a;
     --ok-soft: #e7f3ec;
     --warn: #9a5b12;
@@ -34,10 +37,30 @@
     line-break: strict;
   }
   main { max-width: 1160px; margin: 0 auto; }
-  header { border-top: 6px solid var(--accent); padding-top: 22px; margin-bottom: 20px; }
-  .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 13px; letter-spacing: 0.12em; }
-  h1 { margin: 0 0 14px; font-size: 30px; line-height: 1.4; font-weight: 400; letter-spacing: -0.01em; }
-  .intro { margin: 0 0 12px; font-size: 16px; line-height: 1.75; }
+  /* 상단 영역 */
+  .hero { padding: 56px 0 44px; text-align: center; }
+  .pill {
+    display: inline-block;
+    margin: 0 0 22px;
+    padding: 5px 14px;
+    background: var(--lime);
+    color: var(--ink);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  h1 {
+    margin: 0 0 20px;
+    font-size: 64px;
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .intro { margin: 0 auto 28px; max-width: 560px; font-size: 18px; line-height: 1.7; color: var(--muted); }
+  .hero-cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  a.btn { display: inline-block; text-decoration: none; }
   .badge {
     display: inline-block;
     margin: 0;
@@ -48,20 +71,21 @@
     font-size: 12px;
     letter-spacing: 0.04em;
   }
-  .kn-title { margin: 0 0 8px; color: var(--muted); font-size: 14px; letter-spacing: 0.04em; }
+  .kn-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .keynums {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    margin: 0 0 24px;
-    background: var(--line);
-    border: 1px solid var(--line);
+    margin: 0 0 40px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
-  .kn { background: #ffffff; padding: 14px 16px 16px; }
-  .kn-num { display: block; color: var(--accent); font-size: 12px; letter-spacing: 0.08em; }
-  .kn-value { display: block; margin-top: 2px; font-size: 20px; line-height: 1.4; }
-  .kn-value strong { font-weight: 700; }
-  .kn-label { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .kn { padding: 22px 24px 24px; border-left: 1px solid var(--line); }
+  .kn:first-child { border-left: 0; padding-left: 0; }
+  .kn-num { display: block; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
+  .kn-num::before { content: "0"; }
+  .kn-value { display: block; margin-top: 6px; font-size: 28px; line-height: 1.25; letter-spacing: -0.02em; }
+  .kn-value strong { font-weight: 800; }
+  .kn-label { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 
   .sec {
     display: grid;
@@ -90,39 +114,41 @@
     min-width: 0;
     display: block;
     padding: 10px 12px;
-    background: var(--soft);
+    background: #ffffff;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     font: inherit;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
     color: var(--ink);
     cursor: pointer;
-    text-align: center;
+    text-align: left;
+    padding: 14px 16px;
   }
   .cat-tab:hover { background: var(--accent-soft); border-color: var(--accent); }
   .cat-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
-  .cat-tab .cat-em { display: block; font-size: 11px; letter-spacing: 0.08em; opacity: 0.8; }
+  .cat-tab .cat-em { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; opacity: 0.7; }
   .cat-tab.active .cat-em { opacity: 0.9; }
-  .cat-tab .cat-count { display: block; font-size: 12px; opacity: 0.85; margin-top: 1px; }
+  .cat-tab .cat-count { display: block; font-family: var(--mono); font-size: 12px; opacity: 0.7; margin-top: 2px; }
   .cat-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   .places-head { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
   .places-head strong { color: var(--ink); }
-  .places-list { display: grid; gap: 8px; }
+  .places-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
   .place-card {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 12px;
-    padding: 12px 14px;
+    padding: 16px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     background: #ffffff;
   }
+  .place-card:hover { border-color: var(--ink); }
   .place-card.excluded { background: #fffdf8; border-color: #e8d9c3; }
   .place-info { min-width: 0; }
-  .place-name { font-weight: 600; font-size: 15px; line-height: 1.5; }
+  .place-name { font-weight: 700; font-size: 16px; line-height: 1.4; }
   .place-addr { color: var(--muted); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
   .place-meta { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 2px; }
   .place-meta .badge {
@@ -133,6 +159,9 @@
   }
   .badge.ok { background: var(--ok-soft); color: var(--ok); }
   .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.unk { margin-left: 6px; padding: 1px 8px; font-size: 11px; font-weight: 400; vertical-align: 2px; background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+  .stop-flag { margin-top: 6px; display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; color: var(--muted); }
+  .check-panel.ok .stop-flag { border-color: #5a4a22; background: #2a2412; color: #f2c26b; }
   .place-del {
     flex-shrink: 0;
     background: none;
@@ -146,6 +175,49 @@
   }
   .place-del:hover { background: var(--soft); color: var(--err); border-color: var(--err); }
   .place-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pv[hidden], #viewMain[hidden] { display: none; }
+  .cat-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .cat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .cat-card:hover { border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  .cat-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cat-card .cat-em { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
+  .cat-card strong { font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }
+  .cat-card .cat-count { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .cat-card .cat-go { margin-top: 10px; font-size: 13px; font-weight: 700; }
+  .pv { padding: 8px 0 56px; }
+  .pv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .pv-back {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid var(--ink);
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .pv-back:hover { background: var(--ink); color: #ffffff; }
+  .pv-back:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pv-title { margin: 0 0 10px; font-size: 40px; line-height: 1.2; font-weight: 800; letter-spacing: -0.03em; }
+  .pv-title:focus { outline: none; }
+  .pv-count { font-family: var(--mono); font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+  .pv .field-note { margin: 0 0 20px; max-width: 720px; }
+  .places-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+  .places-search { margin: 0; flex: 1 1 280px; max-width: 420px; }
+  .place-del-all { padding: 10px 14px; font-size: 14px; }
+  .place-del-all:disabled { opacity: .45; cursor: not-allowed; }
+  .place-del-all:disabled:hover { background: none; color: var(--muted); border-color: var(--line); }
+  .places-search .input-text { padding: 13px 14px; font-size: 16px; border-color: #b8bfc7; }
   .places-empty {
     padding: 18px;
     border: 1px dashed var(--line);
@@ -158,14 +230,36 @@
 
   /* 링크·직접 추가 */
   .link-box {
-    margin-top: 16px;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--soft);
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid var(--ink);
+    border-radius: 14px;
+    background: #ffffff;
   }
+  .link-box .input-text { padding: 13px 14px; font-size: 16px; border-color: #b8bfc7; }
+  .link-row .btn { padding: 13px 22px; font-size: 16px; font-weight: 700; }
+  .reg { margin: 0 0 56px; }
+  .reg-head { margin-bottom: 24px; }
+  .reg-head h2 { margin: 6px 0 10px; font-size: 32px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; }
+  .reg-sub { margin: 0 0 6px; color: var(--ink); max-width: 720px; }
+  .reg-head .field-note { margin: 0; max-width: 720px; }
+  .add-details { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; background: #ffffff; }
+  .add-details summary { cursor: pointer; padding: 16px 20px; font-weight: 700; list-style: none; }
+  .add-details summary::-webkit-details-marker { display: none; }
+  .add-details summary::before { content: "+"; display: inline-block; width: 18px; font-family: var(--mono); }
+  .add-details[open] summary::before { content: "\2212"; }
+  .add-details .sum-sub { margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 400; }
+  .add-details summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 14px; }
+  .add-details .add-form { margin: 0; padding: 4px 20px 20px; border: 0; border-radius: 0; }
+  .explain-box { margin: 16px 0 4px; }
+  .explain-box .explain-ai { margin-left: 10px; color: var(--muted); font-size: 13px; }
+  .explain-box .notice { margin-top: 10px; }
+  .single-link { padding: 4px 20px 0; }
+  .single-link .field-title { margin: 0 0 4px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
+  .single-link .hint { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+  .single-link .or-line { margin: 14px 0 0; }
   .field-note { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.65; }
-  .link-box .field-title { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+  .link-box .field-title { margin: 0 0 4px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
   .link-box .hint { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.65; }
   .link-row { display: flex; gap: 8px; }
   .input-text {
@@ -194,7 +288,7 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  .btn:hover { background: #16294a; }
+  .btn:hover { background: #2c3139; }
   .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .btn.secondary {
     background: #ffffff;
@@ -238,12 +332,30 @@
   .form-status.warn { color: var(--warn); }
 
   /* 동선 요청 */
-  .request-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 28px; }
-  .request-field { padding: 16px 0; border-top: 1px solid var(--line); }
-  .request-field:first-child { border-top: 0; padding-top: 0; }
-  .request-field > label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-  .request-field .hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; line-height: 1.65; }
-  .request-field .input-text { max-width: 420px; }
+  .req {
+    margin: 0 0 56px;
+    padding: 24px;
+    border: 1px solid var(--ink);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .req-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+  .req-field { min-width: 0; }
+  .req-label {
+    display: block;
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .req-field .input-text { padding: 13px 14px; font-size: 16px; border-radius: 8px; border-color: #b8bfc7; }
+  .req-field .hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+  .req-run { padding-top: 24px; }
+  .req-cats { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .req-cats .hint { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.55; }
   .cat-select { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .cat-chip {
     padding: 8px 14px;
@@ -310,26 +422,123 @@
   .order-remove:hover { color: var(--err); }
   .order-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .order-empty { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
-  .run-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
-  .run-note { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .run-btn { padding: 13px 26px; font-size: 16px; font-weight: 700; border-radius: 8px; }
+  .run-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
 
   /* 동선 결과 */
-  .route-list { list-style: none; margin: 14px 0 0; padding: 0; color: var(--ink); }
+  .route-list {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    color: var(--ink);
+    display: grid;
+    grid-template-columns: repeat(var(--n, 5), minmax(0, 260px));
+    gap: 0 14px;
+  }
+  .tl-step { display: flex; flex-direction: column; min-width: 0; }
+  .tl-link { position: relative; display: flex; align-items: center; justify-content: center; height: 56px; }
+  .tl-link::before { content: ""; position: absolute; top: 50%; left: -7px; right: -7px; border-top: 1px dashed #8b949e; }
+  .tl-step.is-start .tl-link::before { left: 50%; }
+  .tl-step.is-last .tl-link::before { right: 50%; }
+  .tl-dot { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
   .route-stop {
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
+    flex-direction: column;
     gap: 10px;
     align-items: flex-start;
-    padding: 10px 12px;
+    padding: 16px;
     background: #ffffff;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
   }
-  .route-stop .stop-body { min-width: 0; }
-  .route-stop .stop-cat { font-size: 12px; color: var(--accent); }
-  .route-stop .stop-name { font-weight: 600; line-height: 1.5; }
-  .route-stop .stop-addr { font-size: 13px; color: var(--muted); }
-  .route-leg { margin: 0 0 0 24px; padding: 8px 0 8px 18px; border-left: 2px solid var(--accent); font-size: 14px; }
-  .route-leg .leg-rule { display: block; font-size: 12px; color: var(--muted); }
+  .route-stop.start { border-style: dashed; }
+  .route-stop .stop-body { min-width: 0; width: 100%; }
+  .route-stop .stop-cat { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
+  .route-stop .stop-name {
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .route-stop .stop-addr {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .route-stop .order-num { width: 28px; height: 28px; }
+  .tl-step:not(.is-start) .tl-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .check-panel.ok .tl-step:not(.is-start) .tl-link::after { background: var(--lime); }
+  /* 교통편 칩은 카드 사이(칸 사이 경계)의 점선 위에 놓아요 */
+  .tl-link .leg-chip {
+    position: absolute;
+    left: -7px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
+  .leg-chip {
+    display: block;
+    max-width: 100%;
+    padding: 6px 12px;
+    background: #ffffff;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+  }
+  .leg-chip .leg-rule { display: block; white-space: nowrap; font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: 0.02em; color: var(--muted); }
+  .leg-chip .leg-rule::before { content: "\2713  "; color: var(--ok); font-weight: 700; }
+
+  /* 동선 지도 */
+  .route-map { margin-top: 24px; height: 360px; border-radius: 12px; overflow: hidden; background: #181b21; border: 1px solid #2b3038; position: relative; }
+  .route-map .map-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; color: #aeb6bf; font-size: 14px; line-height: 1.5; }
+  .map-pin { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--dark); color: #ffffff; border: 2px solid #ffffff; font-weight: 800; font-size: 13px; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  .map-pin.home { background: var(--lime); color: var(--dark); font-size: 12px; }
+  .map-info { padding: 8px 10px; font-size: 12px; line-height: 1.45; color: #111; }
+
+  /* 통과한 결과는 어두운 패널로 보여 줘요 */
+  .check-panel.ok { background: var(--dark); border-color: var(--dark); color: #ffffff; padding: 28px; }
+  .check-panel.ok .tl-eyebrow { margin: 0 0 6px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--lime); }
+  .check-panel.ok .check-title { color: #ffffff; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  .check-panel.ok .check-note { color: #aeb6bf; }
+  .check-panel.ok .route-list { color: #ffffff; }
+  .check-panel.ok .route-stop { background: #181b21; border-color: #2b3038; }
+  .check-panel.ok .route-stop .stop-cat { color: var(--lime); }
+  .check-panel.ok .route-stop .stop-addr { color: #98a1ab; }
+  .check-panel.ok .order-num { background: var(--lime); color: var(--ink); }
+  .check-panel.ok .leg-chip { background: #181b21; border-color: var(--lime); color: #ffffff; }
+  .check-panel.ok .tl-link::before { border-top-color: #6b7480; }
+  .check-panel.ok .tl-dot { background: var(--lime); }
+  .check-panel.ok .route-stop.start { border-color: #3a414b; background: transparent; }
+  .check-panel.ok .leg-chip .leg-rule { color: #98a1ab; }
+  .check-panel.ok .leg-chip .leg-rule::before { color: var(--lime); }
+  .check-panel.ok .criteria { margin-top: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; color: #ffffff; }
+  .check-panel.ok .criteria li { padding: 10px 0 0; border-top: 1px solid #2b3038; color: #98a1ab; font-size: 12px; line-height: 1.6; }
+  .check-panel.ok .criteria li strong { color: #ffffff; font-size: 13px; }
   .check-panel.unk { background: var(--warn-soft); border-color: #e8cda8; }
   .check-panel.unk .check-title { color: var(--warn); }
   .criteria { margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink); }
@@ -344,44 +553,16 @@
     background: #ffffff;
   }
   .check-panel[hidden] { display: none; }
-  .check-panel.ok { background: var(--ok-soft); border-color: #b9d9c8; }
   .check-panel.err { background: var(--err-soft); border-color: #f0bdb9; }
   .check-title { margin: 0 0 6px; font-size: 17px; line-height: 1.5; }
-  .check-panel.ok .check-title { color: var(--ok); }
   .check-panel.err .check-title { color: var(--err); }
   .check-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
   .check-list li { margin: 0 0 2px; }
   .check-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.65; }
-  .check-panel.ok .check-note { color: #2c4a3c; }
   .check-panel.err .check-note { color: #6f221d; }
   .error-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
   .error-list li { margin: 0 0 2px; }
 
-  details.data-preview {
-    margin-top: 16px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #fbfcfd;
-    padding: 10px 14px;
-  }
-  details.data-preview summary {
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-    padding: 4px 0;
-  }
-  details.data-preview pre {
-    margin: 8px 0 0;
-    padding: 12px;
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    font-size: 12px;
-    line-height: 1.55;
-    overflow: auto;
-    max-height: 320px;
-  }
   .footer-note {
     margin-top: 24px;
     padding-top: 14px;
@@ -391,17 +572,40 @@
     line-height: 1.7;
   }
 
+  @media (max-width: 960px) {
+    .route-list { grid-template-columns: minmax(0, 1fr); }
+    .tl-step.is-start .tl-link { display: none; }
+    .tl-link { height: 48px; justify-content: flex-start; padding-left: 14px; }
+    .tl-link::before { top: 0; bottom: 0; left: 28px; right: auto; border-top: 0; border-left: 1px dashed #8b949e; }
+    .tl-step.is-last .tl-link::before { right: auto; bottom: 0; }
+    .tl-link .leg-chip { position: relative; left: auto; top: auto; transform: none; margin-left: 28px; text-align: left; }
+    .tl-step:not(.is-start) .tl-link::after { display: none; }
+    .check-panel.ok .tl-link::before { border-left-color: #4a525c; }
+    .check-panel.ok .criteria { grid-template-columns: 1fr 1fr; }
+  }
   @media (max-width: 820px) {
     body { padding: 24px 16px 56px; }
-    h1 { font-size: 24px; }
-    .sec, .request-grid { grid-template-columns: 1fr; gap: 10px; }
+    .hero { padding: 36px 0 32px; }
+    h1 { font-size: 40px; }
+    .intro { font-size: 16px; }
+    .sec { grid-template-columns: 1fr; gap: 10px; }
+    .req { padding: 18px; box-shadow: 4px 4px 0 var(--ink); }
+    .req-bar { grid-template-columns: 1fr; }
+    .req-run { padding-top: 0; }
+    .req-run .btn { width: 100%; }
     .keynums { grid-template-columns: 1fr; }
-    .kn-value { font-size: 18px; }
+    .kn, .kn:first-child { padding: 16px 0; border-left: 0; border-top: 1px solid var(--line); }
+    .kn:first-child { border-top: 0; }
+    .kn-value { font-size: 24px; }
   }
   @media (max-width: 560px) {
     .form-grid { grid-template-columns: 1fr 1fr; }
     .link-row { flex-direction: column; }
     .link-row .btn { width: 100%; }
+    .cat-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    .cat-cards { grid-template-columns: 1fr 1fr; }
+    .pv-title { font-size: 30px; }
+    .cat-tab { text-align: left; }
     .order-move { padding: 6px 9px; }
   }
   @media (max-width: 400px) {
@@ -411,40 +615,93 @@
 </head>
 <body>
 <main>
-  <header>
-    <p class="eyebrow">장소 등록 · 동선 요청 · 결과</p>
+<div id="viewMain">
+  <header class="hero">
+    <span class="pill">PLACES → ROUTE</span>
     <h1>놀러 가는 날 동선</h1>
-    <p class="intro">저장 장소를 보고 방문 날짜·출발 위치·포함 카테고리와 순서를 정한 뒤 실행을 누르면, 카테고리마다 한 곳이 들어간 동선 한 건과 구간별 교통편이 나와요.</p>
-    <p class="badge">처음 보이는 장소 11곳은 예시예요. 네이버 링크를 추가하면 예시는 지워져요.</p>
+    <p class="intro">저장해 둔 장소로 식당/카페/술집/놀거리를 한 줄로 잇는 동선을 제시하고,<br>구간마다 이동시간/이동거리를 알려줘요.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#request">동선 만들기 ↓</a>
+      <a class="btn secondary" href="#register">내 장소 관리</a>
+    </div>
   </header>
 
   <p class="kn-title">핵심 수치</p>
   <div class="keynums" aria-label="핵심 수치">
     <div class="kn">
       <span class="kn-num">1</span>
-      <span class="kn-value"><strong>4</strong></span>
-      <span class="kn-label">고정 카테고리: 식당·카페·요리주점(술집)·놀거리</span>
+      <span class="kn-value"><strong>카테고리 4개</strong></span>
+      <span class="kn-label">고정 카테고리: 식당·카페·요리주점(술집)·놀거리<br>카테고리에 맞게 네이버 지도 링크를 첨부해주세요.</span>
     </div>
     <div class="kn">
       <span class="kn-num">2</span>
-      <span class="kn-value"><strong>11</strong></span>
-      <span class="kn-label">예시 장소 — 네이버 링크를 추가하면 내 장소로 바뀌어요</span>
+      <span class="kn-value"><strong>첫 장소까지 1시간 이내</strong></span>
+      <span class="kn-label">대중교통 기준 집으로부터의 이동 시간 1시간 이내</span>
     </div>
     <div class="kn">
       <span class="kn-num">3</span>
-      <span class="kn-value"><strong>90분·1km</strong></span>
-      <span class="kn-label">동선 계산 기준(첫 구간 90분, 장소 사이 1km)</span>
+      <span class="kn-value"><strong>장소 간 거리 1km 이내</strong></span>
+      <span class="kn-label">동선 내 장소 간 거리 1km 이내</span>
     </div>
   </div>
 
-  <section class="sec" id="register">
-    <div class="sec-head">
-      <span class="sec-num">1</span>
-      <h2>장소 등록</h2>
+  <section class="req" id="request" aria-labelledby="reqTitle">
+    <h2 id="reqTitle" class="req-label" style="margin-bottom:14px;">01 / 동선 요청</h2>
+    <div class="req-bar">
+      <div class="req-field">
+        <label class="req-label" for="visitDate">방문 날짜</label>
+        <input type="date" id="visitDate" class="input-text">
+        <p class="form-error" id="visitDateError"></p>
+      </div>
+      <div class="req-field">
+        <label class="req-label" for="departure">출발 위치</label>
+        <input type="text" id="departure" class="input-text" value="집" maxlength="40" autocomplete="off">
+        <p class="hint">저장된 시간이 집 기준이라, 다른 곳으로 바꾸면 첫 구간은 확인할 수 없어요.</p>
+      </div>
+      <div class="req-run">
+        <button type="button" class="btn run-btn" id="runBtn">동선 만들기</button>
+        <p class="hint" id="quotaText">ODsay 오늘 조회 –/30회</p>
+      </div>
     </div>
-    <div class="sec-body">
-      <p>네 가지 카테고리 중 하나를 고르면 그 카테고리에 이미 저장된 장소의 이름과 주소가 보여요. 장소를 추가·삭제할 수 있고, 등록한 장소는 이 브라우저에 계속 남아요.</p>
-      <p class="field-note">좌표가 있는 장소만 기준 판정에 들어가요. 집에서 걸리는 시간은 실행할 때 조회해요. 빠진 장소는 카드에 ‘기준 판정 제외’로 표시하고, 직접 추가에서 보완하면 판정에 들어가요.</p>
+    <div class="req-cats">
+      <span class="req-label" id="catOrderLabel">포함할 카테고리와 순서</span>
+      <p class="hint">누른 순서가 동선 안의 장소 배치 순서예요. 카테고리는 한 번만 들어가요.</p>
+      <div class="cat-select" id="catSelect" role="group" aria-labelledby="catOrderLabel">
+        <button type="button" class="cat-chip" data-cat="restaurant" aria-pressed="false">식당<span class="chip-order"></span></button>
+        <button type="button" class="cat-chip" data-cat="cafe" aria-pressed="false">카페<span class="chip-order"></span></button>
+        <button type="button" class="cat-chip" data-cat="bar" aria-pressed="false">요리주점(술집)<span class="chip-order"></span></button>
+        <button type="button" class="cat-chip" data-cat="play" aria-pressed="false">놀거리<span class="chip-order"></span></button>
+      </div>
+      <div id="orderList" class="order-list"></div>
+    </div>
+    <p class="run-note">실행하면 기준에 맞는 동선 한 건을 보여 줘요. 없으면 막힌 조건을 알려 줘요.</p>
+
+    <div id="checkPanel" class="check-panel" role="status" aria-live="polite" hidden></div>
+
+  </section>
+
+  <section class="reg" id="register" aria-labelledby="regTitle">
+    <div class="reg-head">
+      <span class="req-label" id="regTitle">02 / 장소 등록</span>
+      <h2>내 장소 관리</h2>
+      <p class="reg-sub">카테고리를 누르면 그 카테고리의 장소 화면으로 넘어가요. 장소를 추가·삭제할 수 있고, 등록한 장소는 이 브라우저에 계속 남아요.</p>
+    </div>
+    <div class="cat-cards" id="catCards">
+      <a class="cat-card" href="#/places/restaurant"><span class="cat-em">카테고리 ①</span><strong>식당</strong><span class="cat-count" data-count-for="restaurant"></span><span class="cat-go">장소 보기 →</span></a>
+      <a class="cat-card" href="#/places/cafe"><span class="cat-em">카테고리 ②</span><strong>카페</strong><span class="cat-count" data-count-for="cafe"></span><span class="cat-go">장소 보기 →</span></a>
+      <a class="cat-card" href="#/places/bar"><span class="cat-em">카테고리 ③</span><strong>요리주점(술집)</strong><span class="cat-count" data-count-for="bar"></span><span class="cat-go">장소 보기 →</span></a>
+      <a class="cat-card" href="#/places/play"><span class="cat-em">카테고리 ④</span><strong>놀거리</strong><span class="cat-count" data-count-for="play"></span><span class="cat-go">장소 보기 →</span></a>
+    </div>
+  </section>
+</div>
+
+  <section class="pv" id="viewPlaces" aria-label="장소 화면" hidden>
+    <div class="pv-top">
+      <a class="pv-back" href="#register">← 돌아가기</a>
+      <span class="req-label">02 / 장소 등록</span>
+    </div>
+    <h2 class="pv-title" id="placesTitle" tabindex="-1"><span id="placesCatLabel">식당</span> <span class="pv-count" id="placesCount"></span></h2>
+    <p class="field-note">좌표가 있는 장소만 기준 판정에 들어가요. 집에서 걸리는 시간은 실행할 때 조회해요. 빠진 장소는 카드에 제외 이유가 나오고, 네이버 지도 링크로 추가하면 판정에 들어가요.</p>
 
       <div class="cat-tabs" id="catTabs" role="tablist" aria-label="장소 카테고리 선택">
         <button type="button" class="cat-tab active" role="tab" id="tab-restaurant" aria-selected="true" aria-controls="placesPanel" data-cat="restaurant">
@@ -461,22 +718,41 @@
         </button>
       </div>
 
+      <div class="places-toolbar">
+        <div class="places-search">
+          <label class="req-label" for="placeSearch">상호명 검색</label>
+          <input type="search" id="placeSearch" class="input-text" placeholder="가게 이름을 입력하세요" autocomplete="off">
+        </div>
+        <button type="button" class="place-del place-del-all" id="deleteAllBtn">이 카테고리 장소 모두 삭제</button>
+      </div>
+
       <div id="placesPanel" role="tabpanel" aria-labelledby="tab-restaurant">
-        <p class="places-head"><strong id="placesCatLabel">식당</strong>에 저장된 장소 <span id="placesCount"></span></p>
         <div class="places-list" id="placesList"></div>
       </div>
 
       <div class="link-box">
-        <p class="field-title">네이버 지도 공유 링크 붙여넣기 </p>
+        <p class="field-title">네이버 지도 공유 링크 붙여넣기</p>
         <p class="hint">카테고리를 고르고 그 카테고리의 네이버 저장 목록 공유 링크를 붙여넣어요. <code>helper/start.bat</code>으로 연 화면에서만 동작해요.</p>
         <div class="link-row">
           <input type="url" id="linkInput" class="input-text link-input" placeholder="https://naver.me/xxxxxx" autocomplete="off" aria-label="네이버 지도 공유 링크">
-          <button type="button" class="btn secondary" id="linkCheckBtn">링크로 추가</button>
+          <button type="button" class="btn" id="linkCheckBtn">링크로 추가</button>
         </div>
         <div id="linkNotice" class="notice info" role="status" hidden></div>
+      </div>
 
+      <details class="add-details" id="addDetails">
+        <summary>직접 추가 <span class="sum-sub">장소 하나의 링크를 붙이거나, 이름과 주소를 직접 넣어요</span></summary>
+        <div class="single-link">
+          <p class="field-title">장소 하나의 네이버 지도 링크</p>
+          <p class="hint">네이버 지도에서 장소 하나의 ‘공유’ 링크(naver.me 또는 map.naver.com)를 붙여넣으면 상호명·주소·좌표를 읽어 선택한 카테고리에 추가해요. <code>helper/start.bat</code>으로 연 화면에서만 동작해요.</p>
+          <div class="link-row">
+            <input type="url" id="placeLinkInput" class="input-text link-input" placeholder="https://naver.me/xxxxxx" autocomplete="off" aria-label="네이버 지도 단일 장소 링크">
+            <button type="button" class="btn" id="placeLinkBtn">링크로 장소 추가</button>
+          </div>
+          <div id="placeLinkNotice" class="notice info" role="status" hidden></div>
+          <p class="hint or-line">링크가 안 될 때는 아래에 이름과 주소를 직접 넣어요.</p>
+        </div>
         <form id="addForm" class="add-form" novalidate>
-          <p class="field-title" style="margin:0 0 8px;">직접 추가</p>
           <div class="form-grid">
             <div class="form-field">
               <label for="placeName">장소 이름 <span aria-hidden="true">*</span></label>
@@ -494,78 +770,19 @@
               <p class="hint">집에서 이 장소까지 표준 소요 시간이에요. 없으면 기준 판정에서 제외돼요.</p>
               <p class="form-error" id="placeMinutesError"></p>
             </div>
-            <div class="form-field">
-              <label for="placeX">x 좌표(km) <span class="optional">(선택)</span></label>
-              <input type="number" id="placeX" class="input-text" step="0.1" inputmode="decimal" placeholder="예: 2.0">
-              <p class="hint">y와 함께 있어야 기준 판정에 쓸 수 있어요.</p>
-              <p class="form-error" id="placeXError"></p>
-            </div>
-            <div class="form-field">
-              <label for="placeY">y 좌표(km) <span class="optional">(선택)</span></label>
-              <input type="number" id="placeY" class="input-text" step="0.1" inputmode="decimal" placeholder="예: 1.0">
-              <p class="hint">x와 함께 있어야 기준 판정에 쓸 수 있어요.</p>
-              <p class="form-error" id="placeYError"></p>
-            </div>
           </div>
           <div class="form-actions">
             <button type="submit" class="btn small" id="addPlaceBtn">이 장소 추가</button>
             <span class="form-status" id="addStatus" role="status" aria-live="polite"></span>
           </div>
         </form>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="request">
-    <div class="sec-head">
-      <span class="sec-num">2</span>
-      <h2>동선 요청</h2>
-    </div>
-    <div class="sec-body">
-      <div class="request-grid">
-        <div class="request-field">
-          <label for="visitDate">방문 날짜</label>
-          <p class="hint">가고 싶은 하루의 날짜를 골라요. 필수예요.</p>
-          <input type="date" id="visitDate" class="input-text">
-          <p class="form-error" id="visitDateError"></p>
-        </div>
-
-        <div class="request-field">
-          <label for="departure">출발 위치</label>
-          <p class="hint">기본은 집이에요. 저장된 시간이 집 기준이라, 다른 곳으로 바꾸면 첫 구간은 아직 확인할 수 없어요.</p>
-          <input type="text" id="departure" class="input-text" value="집" maxlength="40" autocomplete="off">
-        </div>
-
-        <div class="request-field">
-          <label for="catOrderWrap">포함할 카테고리 선택과 순서</label>
-          <p class="hint">여러 카테고리를 순서대로 골라도 돼요. 고른 순서가 동선 안의 장소 배치 순서예요. 한 번 고른 카테고리는 한 번만 들어가요(중복 선택 안 됨).</p>
-          <div class="cat-select" id="catSelect" role="group" aria-label="포함할 카테고리">
-            <button type="button" class="cat-chip" data-cat="restaurant" aria-pressed="false">식당<span class="chip-order"></span></button>
-            <button type="button" class="cat-chip" data-cat="cafe" aria-pressed="false">카페<span class="chip-order"></span></button>
-            <button type="button" class="cat-chip" data-cat="bar" aria-pressed="false">요리주점(술집)<span class="chip-order"></span></button>
-            <button type="button" class="cat-chip" data-cat="play" aria-pressed="false">놀거리<span class="chip-order"></span></button>
-          </div>
-          <div id="orderList" class="order-list"></div>
-        </div>
-      </div>
-
-      <div class="run-row">
-        <button type="button" class="btn" id="runBtn">실행하기</button>
-        <span class="run-note">실행하면 기준에 맞는 동선 한 건을 보여 줘요. 없으면 막힌 조건을 알려 줘요.</span>
-      </div>
-
-      <div id="checkPanel" class="check-panel" role="status" aria-live="polite" hidden></div>
-
-      <details class="data-preview">
-        <summary>동선 계산에 넘기는 데이터 보기(buildRoute 형식)</summary>
-        <pre id="jsonPreview" aria-label="동선 계산에 넘기는 데이터"></pre>
       </details>
-    </div>
   </section>
+
 
   <p class="footer-note">
     장소 목록은 네이버 지도의 비공식 공유 목록 주소에서 읽고, 집에서 걸리는 시간은 ODsay 대중교통 길찾기로 조회해요. 장소 사이 거리는 직선거리예요.
-    영업시간·휴무일·실시간 교통은 확인하지 않아요.
+    영업 요일은 네이버 장소 정보에서 읽고(공휴일·임시휴무·영업 시간은 확인하지 않아요), 실시간 교통도 확인하지 않아요.
   </p>
 </main>
 
@@ -599,7 +816,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var FIRST_SEGMENT_MAX_MIN = 90;
+  var FIRST_SEGMENT_MAX_MIN = 60;
   var INTER_PLACE_MAX_KM = 1;
   var WALK_SPEED_KMH = 4;
   var FIRST_SEGMENT_WALK_MAX_MIN = 20;
@@ -717,7 +934,7 @@
       return { valid: false, blockedCondition: "동선에 들어갈 장소가 없어요.", segments: segments };
     }
     if (!segments[0].passed) {
-      blocked = "첫 구간(출발지→" + (segments[0].to.name || "첫 장소") + ")이 1시간 30분을 넘어요.";
+      blocked = "첫 구간(출발지→" + (segments[0].to.name || "첫 장소") + ")이 1시간을 넘어요.";
     }
     if (!blocked) {
       for (var i = 1; i < segments.length; i++) {
@@ -761,7 +978,7 @@
     if (!firstCandidates.length) {
       return {
         status: "불통과",
-        blockedCondition: categoryLabel(firstCat) + " 카테고리에 1시간 30분 이내와 거리 정보를 가진 장소가 없어요.",
+        blockedCondition: categoryLabel(firstCat) + " 카테고리에 1시간 이내와 거리 정보를 가진 장소가 없어요.",
         selectedCategories: selected,
         routes: []
       };
@@ -981,15 +1198,50 @@
     return places[catId] || [];
   }
 
+  function findPlace(id) {
+    var found = null;
+    Object.keys(places).forEach(function (cat) {
+      places[cat].forEach(function (p) { if (p.id === id) found = p; });
+    });
+    return found;
+  }
+
   function getUsablePlaces(catId) {
     return getPlaces(catId).filter(function (p) { return isPlaceUsable(p).usable; });
   }
 
+  function hasCoords(place) {
+    return (isNumber(place.x) && isNumber(place.y)) || (isNumber(place.lat) && isNumber(place.lng));
+  }
+
+  var WEEKDAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function selectedDateValue() {
+    return (typeof visitDate !== "undefined" && visitDate) ? visitDate.value : "";
+  }
+
+  function weekdayOf(dateValue) {
+    var parts = String(dateValue).split("-");
+    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay();
+  }
+
+  // 방문 날짜에 영업하는지: "open" | "closed" | "unknown". 요일 정보만 보고, 공휴일·임시휴무·시간은 보지 않아요.
+  function openStatus(place, dateValue) {
+    if (!dateValue) return "unknown";
+    var h = place.hours;
+    if (!h || h.state !== "known") return "unknown";
+    if (h.dated && h.dated[dateValue]) return h.dated[dateValue];
+    var v = h.days && h.days[weekdayOf(dateValue)];
+    return v === "open" || v === "closed" ? v : "unknown";
+  }
+
   function isPlaceUsable(place) {
-    var hasXY = isNumber(place.x) && isNumber(place.y);
-    var hasLatLng = isNumber(place.lat) && isNumber(place.lng);
-    if (!hasXY && !hasLatLng) {
-      return { usable: false, reason: "좌표가 없어서 기준 판정에서 제외돼요. 네이버 링크로 추가하거나 x·y(km)를 채워 주세요." };
+    if (!hasCoords(place)) {
+      return { usable: false, reason: "좌표가 없어서 기준 판정에서 제외돼요. 네이버 지도 링크로 추가하면 기준 판정에 들어가요." };
+    }
+    var dateValue = selectedDateValue();
+    if (openStatus(place, dateValue) === "closed") {
+      return { usable: false, closed: true, reason: "방문일(" + WEEKDAY_NAMES[weekdayOf(dateValue)] + "요일)에 휴무라서 제외돼요." };
     }
     return { usable: true, reason: "" };
   }
@@ -999,16 +1251,6 @@
       return "출발 후 " + place.fromStartMin + "분";
     }
     return "시간은 실행할 때 조회";
-  }
-
-  function placeCoordLabel(place) {
-    if (isNumber(place.x) && isNumber(place.y)) {
-      return "x " + place.x + ", y " + place.y + "km";
-    }
-    if (isNumber(place.lat) && isNumber(place.lng)) {
-      return "위도 " + place.lat + ", 경도 " + place.lng;
-    }
-    return "좌표 없음";
   }
 
   function formatDate(value) {
@@ -1039,30 +1281,42 @@
     });
     placesPanel.setAttribute("aria-labelledby", "tab-" + activeCat);
     placesCatLabel.textContent = CAT_LABEL[activeCat];
-    placesCount.textContent = getPlaces(activeCat).length + "곳";
     CATEGORIES.forEach(function (c) {
-      var counter = catTabs.querySelector('[data-count-for="' + c.id + '"]');
-      if (counter) counter.textContent = getPlaces(c.id).length + "곳";
+      document.querySelectorAll('[data-count-for="' + c.id + '"]').forEach(function (counter) {
+        counter.textContent = getPlaces(c.id).length + "곳";
+      });
     });
   }
 
+  var placeSearch = document.getElementById("placeSearch");
+  var deleteAllBtn = document.getElementById("deleteAllBtn");
+
   function renderPlaces() {
-    if (getPlaces(activeCat).length === 0) {
+    var all = getPlaces(activeCat);
+    var query = placeSearch.value.trim().toLowerCase();
+    var shown = query === "" ? all : all.filter(function (p) {
+      return String(p.name).toLowerCase().indexOf(query) >= 0;
+    });
+    placesCount.textContent = query === "" ? all.length + "곳" : "검색 결과 " + shown.length + "곳 · 전체 " + all.length + "곳";
+    deleteAllBtn.disabled = all.length === 0;
+    if (all.length === 0) {
       placesList.innerHTML = '<p class="places-empty">이 카테고리에 저장된 장소가 없어요. 아래 ‘직접 추가’에서 이름과 주소를 입력해 추가해 주세요.</p>';
       return;
     }
-    placesList.innerHTML = getPlaces(activeCat).map(function (place) {
+    if (shown.length === 0) {
+      placesList.innerHTML = '<p class="places-empty">‘' + esc(placeSearch.value.trim()) + '’에 맞는 장소가 없어요.</p>';
+      return;
+    }
+    placesList.innerHTML = shown.map(function (place) {
       var check = isPlaceUsable(place);
       var stateClass = check.usable ? "" : " excluded";
-      var stateBadge = check.usable
-        ? '<span class="badge ok">기준 판정에 사용</span>'
-        : '<span class="badge warn">기준 판정 제외</span>';
       return (
         '<div class="place-card' + stateClass + '" data-place-id="' + place.id + '">' +
           '<div class="place-info">' +
-            '<div class="place-name">' + esc(place.name) + '</div>' +
+            '<div class="place-name">' + esc(place.name) +
+              (check.usable && selectedDateValue() && openStatus(place, selectedDateValue()) === "unknown"
+                ? ' <span class="badge unk">영업 여부 미확인</span>' : '') + '</div>' +
             '<div class="place-addr">' + esc(place.address) + '</div>' +
-            '<div class="place-meta">' + esc(placeDataLabel(place)) + ' · ' + esc(placeCoordLabel(place)) + ' ' + stateBadge + '</div>' +
             (check.usable ? "" : '<div class="place-meta">' + esc(check.reason) + '</div>') +
           '</div>' +
           '<button type="button" class="place-del" data-delete-id="' + place.id + '" aria-label="' + esc(place.name) + ' 삭제">삭제</button>' +
@@ -1070,6 +1324,8 @@
       );
     }).join("");
   }
+
+  placeSearch.addEventListener("input", renderPlaces);
 
   function markChanged() {
     if (!lastValidRun) return;
@@ -1085,7 +1341,6 @@
     renderPlaces();
     renderChips();
     renderOrderList();
-    renderPreview();
   }
 
   // ---------- 장소 추가 ----------
@@ -1097,16 +1352,12 @@
   var addFields = {
     name: document.getElementById("placeName"),
     address: document.getElementById("placeAddress"),
-    minutes: document.getElementById("placeMinutes"),
-    x: document.getElementById("placeX"),
-    y: document.getElementById("placeY")
+    minutes: document.getElementById("placeMinutes")
   };
   var addErrors = {
     name: document.getElementById("placeNameError"),
     address: document.getElementById("placeAddressError"),
-    minutes: document.getElementById("placeMinutesError"),
-    x: document.getElementById("placeXError"),
-    y: document.getElementById("placeYError")
+    minutes: document.getElementById("placeMinutesError")
   };
 
   function clearFieldErrors() {
@@ -1136,8 +1387,6 @@
     addFields.name.value = "";
     addFields.address.value = "";
     addFields.minutes.value = "";
-    addFields.x.value = "";
-    addFields.y.value = "";
     clearFieldErrors();
   }
 
@@ -1161,39 +1410,25 @@
     }
 
     var minutes = parseOptionalNumber(addFields.minutes.value, "minutes");
-    var x = parseOptionalNumber(addFields.x.value, "x");
-    var y = parseOptionalNumber(addFields.y.value, "y");
 
     if (!minutes.ok) errors.push("minutes");
-    if (!x.ok) errors.push("x");
-    if (!y.ok) errors.push("y");
 
     if (minutes.ok && !minutes.empty && minutes.value < 0) {
       setFieldError("minutes", "0 이상으로 입력해 주세요.");
       errors.push("minutes");
     }
-    if ((x.ok && !x.empty) !== (y.ok && !y.empty)) {
-      setFieldError("x", "x와 y를 함께 입력해 주세요.");
-      setFieldError("y", "x와 y를 함께 입력해 주세요.");
-      errors.push("x", "y");
-    }
 
     if (errors.length > 0) {
       addStatus.className = "form-status err";
-      addStatus.textContent = "입력한 곳을 확인해 주세요. 이름과 주소는 필수이고, 시간·좌표는 비워 두거나 함께 채워 주세요.";
+      addStatus.textContent = "입력한 곳을 확인해 주세요. 이름과 주소는 필수이고, 시간은 비워 둘 수 있어요.";
       if (errors.indexOf("name") >= 0) addFields.name.focus();
       else if (errors.indexOf("address") >= 0) addFields.address.focus();
-      else if (errors.indexOf("minutes") >= 0) addFields.minutes.focus();
-      else addFields.x.focus();
+      else addFields.minutes.focus();
       return;
     }
 
     var newPlace = { id: nextPlaceId, name: name, address: address };
     if (!minutes.empty) newPlace.fromStartMin = minutes.value;
-    if (!x.empty && !y.empty) {
-      newPlace.x = x.value;
-      newPlace.y = y.value;
-    }
 
     var check = isPlaceUsable(newPlace);
 
@@ -1209,7 +1444,7 @@
     if (check.usable) {
       addStatus.textContent = "‘" + name + "’을(를) " + CAT_LABEL[activeCat] + "에 추가했어요.";
     } else {
-      addStatus.textContent = "‘" + name + "’을(를) 추가했지만 " + check.reason + " 보완 입력 칸에 채우면 기준 판정에 들어가요.";
+      addStatus.textContent = "‘" + name + "’을(를) 추가했지만 " + check.reason;
     }
   });
 
@@ -1227,11 +1462,23 @@
     addStatus.textContent = "‘" + removed.name + "’을(를) 삭제했어요.";
   });
 
+  deleteAllBtn.addEventListener("click", function () {
+    var list = getPlaces(activeCat);
+    if (list.length === 0) return;
+    var label = CAT_LABEL[activeCat];
+    if (!window.confirm("‘" + label + "’에 저장된 장소 " + list.length + "곳을 모두 삭제할까요? 되돌릴 수 없어요.")) return;
+    var count = list.length;
+    places[activeCat] = [];
+    markChanged();
+    renderAll();
+    addStatus.className = "form-status";
+    addStatus.textContent = "‘" + label + "’의 장소 " + count + "곳을 모두 삭제했어요.";
+  });
+
   catTabs.addEventListener("click", function (event) {
     var tab = event.target.closest(".cat-tab");
     if (!tab) return;
-    activeCat = tab.getAttribute("data-cat");
-    renderAll();
+    goPlaces(tab.getAttribute("data-cat"));
   });
 
   catTabs.addEventListener("keydown", function (event) {
@@ -1241,19 +1488,24 @@
     if (current < 0) return;
     var next = event.key === "ArrowRight" ? (current + 1) % tabs.length : (current - 1 + tabs.length) % tabs.length;
     event.preventDefault();
+    goPlaces(tabs[next].getAttribute("data-cat"));
     tabs[next].focus();
-    activeCat = tabs[next].getAttribute("data-cat");
-    renderAll();
   });
 
   // ---------- 링크 확인(시연 수준) ----------
-  function api(path) {
+  function api(path, postBody) {
     if (location.protocol === "file:") {
       return Promise.reject(new Error("helper 폴더의 start.bat을 더블클릭해서 연 화면에서 써 주세요."));
     }
-    return fetch(path, { headers: { "X-Route": "1" } }).then(function (res) {
+    var options = { headers: { "X-Route": "1" } };
+    if (postBody !== undefined) {
+      options.method = "POST";
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(postBody);
+    }
+    return fetch(path, options).then(function (res) {
       return res.json().then(function (body) {
-        if (body.error) { var err = new Error(body.error); err.fatal = body.fatal; throw err; }
+        if (body.error) { var err = new Error(body.error); err.fatal = body.fatal; err.used = body.used; err.limit = body.limit; throw err; }
         return body;
       });
     });
@@ -1263,6 +1515,34 @@
     linkNotice.hidden = false;
     linkNotice.className = "notice " + kind;
     linkNotice.textContent = text;
+  }
+
+  // 장소마다 네이버 장소 페이지에서 요일별 영업 정보를 읽어 장소와 함께 저장해요(도우미 서버가 대신 읽어요).
+  function loadHours(list, prefix) {
+    var total = list.length;
+    if (total === 0) return Promise.resolve();
+    var done = 0;
+    function finish() {
+      var known = list.filter(function (p) { return p.hours && p.hours.state === "known"; }).length;
+      markChanged();
+      renderAll();
+      showNotice("info", prefix + " 영업 요일을 확인했어요: " + known + "곳 확인, " + (total - known) + "곳은 영업 여부 미확인이에요.");
+    }
+    function step(i) {
+      if (i >= total) { finish(); return Promise.resolve(); }
+      showNotice("info", prefix + " 영업 요일을 확인하는 중이에요… " + (i + 1) + "/" + total);
+      return api("/api/hours?sid=" + encodeURIComponent(list[i].sid)).then(function (body) {
+        list[i].hours = body.hours || { state: "unknown" };
+        done += 1;
+        savePlaces();
+        if (!viewPlaces.hidden) renderPlaces();
+        return step(i + 1);
+      });
+    }
+    return step(0).catch(function () {
+      savePlaces();
+      showNotice("warn", prefix + " 영업 요일 확인이 중간에 멈췄어요(" + done + "/" + total + "). 다시 ‘링크로 추가’를 누르면 이어서 확인해요.");
+    });
   }
 
   var linkButton = document.getElementById("linkCheckBtn");
@@ -1278,19 +1558,90 @@
         places[id] = places[id].filter(function (p) { return !p.demo; });
       });
       var added = 0;
+      var toFetch = [];
       [].concat(body.places).forEach(function (item) {
-        var exists = places[cat].some(function (p) { return p.name === item.name && p.address === item.address; });
-        if (exists) return;
-        places[cat].push({ id: nextPlaceId++, name: item.name, address: item.address, lat: Number(item.lat), lng: Number(item.lng) });
+        var existing = places[cat].find(function (p) { return p.name === item.name && p.address === item.address; });
+        if (existing) {
+          // 예전에 추가한 장소도 장소 번호가 없으면 채우고, 영업 요일을 아직 못 읽었으면 다시 읽어요.
+          if (item.sid && !existing.sid) existing.sid = String(item.sid);
+          if (existing.sid && (!existing.hours || existing.hours.state !== "known")) toFetch.push(existing);
+          return;
+        }
+        var created = { id: nextPlaceId++, name: item.name, address: item.address, lat: Number(item.lat), lng: Number(item.lng), sid: item.sid ? String(item.sid) : "" };
+        places[cat].push(created);
         added += 1;
+        if (created.sid) toFetch.push(created);
       });
       markChanged();
       renderAll();
-      showNotice("info", CAT_LABEL[cat] + "에 " + added + "곳을 추가했어요." +
-        (body.places.length > added ? " 이미 있는 " + (body.places.length - added) + "곳은 건너뛰었어요." : ""));
+      var prefix = CAT_LABEL[cat] + "에 " + added + "곳을 추가했어요." +
+        (body.places.length > added ? " 이미 있는 " + (body.places.length - added) + "곳은 건너뛰었어요." : "");
+      showNotice("info", prefix);
+      return loadHours(toFetch, prefix);
     }).catch(function (e) {
       showNotice("err", "읽지 못했어요: " + e.message);
     }).then(function () { linkButton.disabled = false; });
+  });
+
+  // 장소 하나의 링크로 추가: 상호명·주소·좌표·장소 번호를 읽어 위 공유 링크 방식과 같은 모양으로 저장해요.
+  var placeLinkInput = document.getElementById("placeLinkInput");
+  var placeLinkBtn = document.getElementById("placeLinkBtn");
+  var placeLinkNotice = document.getElementById("placeLinkNotice");
+
+  function showPlaceNotice(kind, text) {
+    placeLinkNotice.hidden = false;
+    placeLinkNotice.className = "notice " + kind;
+    placeLinkNotice.textContent = text;
+  }
+
+  placeLinkBtn.addEventListener("click", function () {
+    var link = placeLinkInput.value.trim();
+    var cat = activeCat;
+    if (link === "") { showPlaceNotice("warn", "장소 하나의 네이버 지도 링크를 입력해 주세요."); return; }
+    placeLinkBtn.disabled = true;
+    showPlaceNotice("info", "장소를 읽는 중이에요…");
+    api("/api/place?link=" + encodeURIComponent(link)).then(function (body) {
+      var item = body.place;
+      Object.keys(places).forEach(function (id) {
+        places[id] = places[id].filter(function (p) { return !p.demo; });
+      });
+      var existing = places[cat].find(function (p) { return p.name === item.name && p.address === item.address; });
+      var target = existing;
+      var prefix;
+      if (existing) {
+        if (item.sid && !existing.sid) existing.sid = String(item.sid);
+        if (!isNumber(existing.lat) || !isNumber(existing.lng)) { existing.lat = Number(item.lat); existing.lng = Number(item.lng); }
+        prefix = "‘" + item.name + "’은(는) " + CAT_LABEL[cat] + "에 이미 있어요.";
+      } else {
+        target = { id: nextPlaceId++, name: item.name, address: item.address, lat: Number(item.lat), lng: Number(item.lng), sid: item.sid ? String(item.sid) : "" };
+        places[cat].push(target);
+        prefix = "‘" + item.name + "’(" + item.address + ")을(를) " + CAT_LABEL[cat] + "에 추가했어요.";
+      }
+      markChanged();
+      renderAll();
+      placeLinkInput.value = "";
+      showPlaceNotice("info", prefix);
+      if (target.sid && (!target.hours || target.hours.state !== "known")) {
+        return api("/api/hours?sid=" + encodeURIComponent(target.sid)).then(function (h) {
+          target.hours = h.hours || { state: "unknown" };
+          savePlaces();
+          markChanged();
+          renderAll();
+          showPlaceNotice("info", prefix + (target.hours.state === "known" ? " 영업 요일도 확인했어요." : " 영업 요일은 미확인이에요."));
+        }).catch(function () {
+          showPlaceNotice("warn", prefix + " 영업 요일 확인은 건너뛰었어요.");
+        });
+      }
+    }).catch(function (e) {
+      showPlaceNotice("err", "읽지 못했어요: " + e.message);
+    }).then(function () { placeLinkBtn.disabled = false; });
+  });
+
+  placeLinkInput.addEventListener("input", function () {
+    if (!placeLinkNotice.hidden) {
+      placeLinkNotice.hidden = true;
+      placeLinkNotice.className = "notice info";
+    }
   });
 
   linkInput.addEventListener("input", function () {
@@ -1409,7 +1760,7 @@
           }
           usablePlaces.push(copy);
         } else {
-          excluded.push({ id: p.id, name: p.name, category: c.id, reason: check.reason });
+          excluded.push({ id: p.id, name: p.name, category: c.id, reason: check.reason, closed: !!check.closed });
         }
       });
       usableByCategory[c.id] = usablePlaces;
@@ -1432,16 +1783,21 @@
     }, null, 2);
   }
 
-  function renderPreview() {
-    document.getElementById("jsonPreview").textContent = buildPreviewJson();
+  // 시간 88분 → "1시간 28분", 거리 0.529km → "529m"
+  function fmtMin(m) {
+    var h = Math.floor(m / 60), r = m % 60;
+    return h ? "" + h + "시간" + (r ? " " + r + "분" : "") : r + "분";
   }
+  function fmtDist(km) { return Math.round(km * 1000) + "m"; }
 
   // ---------- 동선 계산과 판정 ----------
   // 판정 순서: 기준 1·2(제약조건) → 기준 3 → 기준 4. 1·2에서 막히면 3·4는 미확인이에요.
   var MAX_MIN = RouteLogic.FIRST_SEGMENT_MAX_MIN;
   var MAX_KM = RouteLogic.INTER_PLACE_MAX_KM;
-  var MAX_LOOKUPS = 30;
-  var timeCache = {};
+  var RUN_LOOKUPS = 8;      // 한 번 실행에 새로 조회하는 최대 곳 수(하루 한도 30회 아끼기)
+  var WALK_KM = 0.7;        // 직선 700m 이내는 ODsay 없이 도보로 계산
+  var FAR_KM = 100;         // 직선 100km 넘으면 60분 대중교통으로 어렵다고 보고 조회 안 함
+  var TOO_FAR_MIN = 9999;
 
   function km(a, b) { return RouteLogic.distanceKm(a, b); }
 
@@ -1479,23 +1835,96 @@
   }
 
   // 집에서 걸리는 시간을 채워요. 예시 장소처럼 값이 있으면 그대로 써요.
+  // 1) 저장해 둔 시간(브라우저)을 먼저 써요. 2) 없는 곳만 랜덤 순서로 하나씩 조회하고,
+  // 60분 이내가 하나라도 있으면 거기서 멈춰요(조회 횟수 절약).
+  var TIME_STORE_KEY = "route.homeTimes.v1";
+  function homeId(h) { return h.lat.toFixed(5) + "," + h.lng.toFixed(5); }
+  function loadTimeStore() {
+    try { var s = JSON.parse(localStorage.getItem(TIME_STORE_KEY) || "null"); if (s && s.times) return s; } catch (e) {}
+    return { home: null, times: {} };
+  }
+  function saveTimeStore() {
+    try { localStorage.setItem(TIME_STORE_KEY, JSON.stringify(timeStore)); } catch (e) {}
+  }
+  var timeStore = loadTimeStore();
+
+  function shuffled(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  var homeInfo = null;
+  var lookupInfo = { capped: false, untried: 0, looked: 0 };
+
+  function showQuota(used, limit) {
+    var el = document.getElementById("quotaText");
+    if (el && isNumber(used)) el.textContent = "ODsay 오늘 조회 " + used + "/" + limit + "회";
+  }
+  // 앱을 열 때 사용량을 보여 줘요(ODsay 조회 아님).
+  function refreshQuota() {
+    if (location.protocol === "file:") return;
+    api("/api/home").then(function (h) { showQuota(h.used, h.limit); }).catch(function () {});
+  }
+
+  // 집에서 장소까지 직선거리(km). 서버의 도보 계산과 같은 근사식이에요.
+  function homeKm(h, p) {
+    var dy = (p.lat - h.lat) * 111.0;
+    var dx = (p.lng - h.lng) * 111.0 * Math.cos(h.lat * Math.PI / 180);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
   function lookupTimes(list) {
-    var chain = Promise.resolve();
-    list.slice(0, MAX_LOOKUPS).forEach(function (p) {
-      chain = chain.then(function () {
-        if (isNumber(p.fromStartMin) || !isNumber(p.lat)) return;
-        var key = p.lat + "," + p.lng;
-        if (timeCache[key]) { Object.assign(p, timeCache[key]); return; }
-        return api("/api/time?lat=" + p.lat + "&lng=" + p.lng).then(function (body) {
-          timeCache[key] = { fromStartMin: body.minutes, firstMode: body.mode };
-          Object.assign(p, timeCache[key]);
-        }).catch(function (e) {
-          if (e.fatal !== false) throw e;
-          p.timeError = e.message;
+    lookupInfo = { capped: false, untried: 0, looked: 0 };
+    var targets = list.filter(function (p) { return !isNumber(p.fromStartMin) && isNumber(p.lat); });
+    if (!targets.length) return Promise.resolve();
+    // 집 위치를 알아 와요. 바뀌었으면 저장해 둔 시간은 못 써요. (ODsay 조회 아님)
+    return api("/api/home").then(function (h) {
+      homeInfo = h;
+      showQuota(h.used, h.limit);
+      var id = homeId(h);
+      if (timeStore.home !== id) { timeStore = { home: id, times: {} }; saveTimeStore(); }
+    }).then(function () {
+      targets.forEach(function (p) {
+        var hit = timeStore.times[p.lat + "," + p.lng];
+        if (hit) { Object.assign(p, hit); return; }
+        var d = homeKm(homeInfo, p);
+        if (d <= WALK_KM) {            // E. 가까우면 걸어서
+          p.fromStartMin = Math.max(1, Math.ceil(d / 4 * 60));
+          p.firstMode = "도보";
+        } else if (d > FAR_KM) {       // F. 너무 멀면 조회 없이 제외
+          p.fromStartMin = TOO_FAR_MIN;
+          p.tooFar = true;
+          p.farKm = Math.round(d);
+        }
+      });
+      var done = function () {
+        return list.some(function (p) { return isNumber(p.fromStartMin) && p.fromStartMin <= MAX_MIN; });
+      };
+      var pending = shuffled(targets.filter(function (p) { return !isNumber(p.fromStartMin); }));
+      var chain = Promise.resolve();
+      pending.forEach(function (p) {
+        chain = chain.then(function () {
+          if (done()) return;
+          if (lookupInfo.looked >= RUN_LOOKUPS) { lookupInfo.capped = true; lookupInfo.untried++; return; }
+          lookupInfo.looked++;
+          return api("/api/time?lat=" + p.lat + "&lng=" + p.lng).then(function (body) {
+            showQuota(body.used, body.limit);
+            var rec = { fromStartMin: body.minutes, firstMode: body.mode };
+            timeStore.times[p.lat + "," + p.lng] = rec;
+            saveTimeStore();
+            Object.assign(p, rec);
+          }).catch(function (e) {
+            showQuota(e.used, e.limit);
+            if (e.fatal !== false) throw e;
+            p.timeError = e.message;
+          });
         });
       });
+      return chain;
     });
-    return chain;
   }
 
   function judge(data) {
@@ -1527,13 +1956,17 @@
       var within = known.filter(function (p) { return p.fromStartMin <= MAX_MIN; });
       var c1;
       if (within.length) {
-        c1 = { status: PASS, basis: "90분 이내인 " + CAT_LABEL[firstCat] + " 장소가 있어요." };
+        c1 = { status: PASS, basis: "60분 이내인 " + CAT_LABEL[firstCat] + " 장소가 있어요." };
       } else if (known.length === candidates.length && known.length) {
         var fast = known.slice().sort(function (a, b) { return a.fromStartMin - b.fromStartMin; })[0];
-        c1 = { status: FAIL, basis: "1구간(집 → " + CAT_LABEL[firstCat] + ")이 1시간 30분 이내 조건에 막혔어요. 가장 빠른 " + fast.name + "도 " + fast.fromStartMin + "분이에요." };
+        c1 = { status: FAIL, basis: "1구간(집 → " + CAT_LABEL[firstCat] + ")이 1시간 이내 조건에 막혔어요. 가장 빠른 " + fast.name + (fast.tooFar
+          ? "도 직선 " + fast.farKm + "km라 너무 멀어서 조회하지 않았어요."
+          : "도 " + fast.fromStartMin + "분이에요.") };
+      } else if (lookupInfo.capped) {
+        c1 = { status: UNKNOWN, basis: "1구간(집 → " + CAT_LABEL[firstCat] + "): " + lookupInfo.looked + "곳을 새로 확인했지만 60분 이내가 없어요. 아직 " + lookupInfo.untried + "곳을 안 봤어요." };
       } else {
         var failedLookup = candidates.filter(function (p) { return p.timeError; })[0];
-        c1 = { status: UNKNOWN, basis: "1구간(집 → " + CAT_LABEL[firstCat] + ") 시간을 모두 확인하지는 못했고, 확인한 곳 중 90분 이내는 없어요." +
+        c1 = { status: UNKNOWN, basis: "1구간(집 → " + CAT_LABEL[firstCat] + ") 시간을 모두 확인하지는 못했고, 확인한 곳 중 60분 이내는 없어요." +
           (failedLookup ? " (" + failedLookup.timeError + ")" : "") };
       }
       var c2 = distance.ok
@@ -1544,7 +1977,8 @@
         return {
           status: c1.status === FAIL || c2.status === FAIL ? FAIL : UNKNOWN,
           blocked: failed.map(function (c) { return c.basis; }).join(" / "),
-          route: null, criteria: [c1, c2, skip, skip]
+          route: null, criteria: [c1, c2, skip, skip],
+          retry: distance.ok && !within.length && lookupInfo.capped
         };
       }
 
@@ -1552,7 +1986,7 @@
       data.selectedCategories.forEach(function (id) { lists[id] = data.placesByCategory[id]; });
       lists[firstCat] = within;
       var result = RouteLogic.buildRoute({ departure: data.departure, selectedCategories: data.selectedCategories, placesByCategory: lists });
-      var route = result.routes[0];
+      var route = result.routes[Math.floor(Math.random() * result.routes.length)];
       if (!route) return { status: FAIL, blocked: result.blockedCondition, route: null, criteria: [c1, c2, skip, skip] };
       if (route.places[0].firstMode) route.segments[0].mode = route.places[0].firstMode;
 
@@ -1573,9 +2007,9 @@
         blocked: bad.map(function (c) { return c.basis; }).join(" / "),
         route: bad.length ? null : route,
         criteria: [
-          { status: PASS, basis: "첫 구간 " + route.segments[0].minutes + "분" },
+          { status: PASS, basis: "첫 구간 " + fmtMin(route.segments[0].minutes) },
           { status: PASS, basis: later.length
-            ? "가장 먼 구간 직선 " + Math.max.apply(null, later.map(function (s) { return s.distanceKm; })) + "km"
+            ? "가장 먼 구간 직선 " + fmtDist(Math.max.apply(null, later.map(function (s) { return s.distanceKm; })))
             : "장소가 한 곳이라 확인할 구간이 없어요." },
           c3, c4
         ]
@@ -1583,33 +2017,203 @@
     });
   }
 
-  var CRITERIA_NAMES = ["첫 구간 1시간 30분 이내", "장소 사이 1km 이내", "카테고리마다 한 곳", "모든 구간 교통편 표시"];
+  var CRITERIA_NAMES = ["첫 구간 1시간 이내", "장소 사이 1km 이내", "카테고리마다 한 곳", "모든 구간 교통편 표시"];
+
+  // ---------- 동선 지도(네이버 지도 Dynamic Map) ----------
+  // 키(Client ID)는 도우미 서버가 route-config.json의 naverMapClientId에서 알려 줘요.
+  // 키가 없거나 file:// 로 열었으면 지도 자리에 안내만 보여 주고 나머지 화면은 그대로 써요.
+  var mapScript = null;
+  function loadNaverMap(clientId) {
+    if (window.naver && window.naver.maps) return Promise.resolve();
+    if (!mapScript) {
+      mapScript = new Promise(function (resolve, reject) {
+        window.navermap_authFailure = function () { reject(new Error("auth")); };
+        var tag = document.createElement("script");
+        tag.src = "https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=" + encodeURIComponent(clientId);
+        tag.onload = function () { window.naver && window.naver.maps ? resolve() : reject(new Error("load")); };
+        tag.onerror = function () { reject(new Error("load")); };
+        document.head.appendChild(tag);
+      });
+      mapScript.catch(function () { mapScript = null; });
+    }
+    return mapScript;
+  }
+
+  function mapMessage(box, text) {
+    box.innerHTML = '<div class="map-msg"></div>';
+    box.firstChild.textContent = text;
+  }
+
+  // 첫 번째 동선(segments) 하나만 그려요: 집 → 장소1 → 장소2 …
+  function drawRouteMap(segs) {
+    var box = document.getElementById("routeMap");
+    if (!box) return;
+    if (location.protocol === "file:") {
+      mapMessage(box, "helper 폴더의 start.bat으로 연 화면에서 지도가 보여요.");
+      return;
+    }
+    mapMessage(box, "지도를 불러오는 중이에요…");
+    var stops = [];
+    segs.forEach(function (seg, i) {
+      var pl = findPlace(seg.to.id);
+      if (pl && isNumber(pl.lat) && isNumber(pl.lng)) stops.push({ n: i + 1, lat: pl.lat, lng: pl.lng, name: seg.to.name, leg: seg.mode + " " + fmtMin(seg.minutes) });
+    });
+    Promise.all([api("/api/mapconfig"), api("/api/home").catch(function () { return null; })]).then(function (r) {
+      var clientId = r[0] && r[0].clientId, home = r[1];
+      if (!clientId) { mapMessage(box, "route-config.json에 naverMapClientId(네이버 지도 Client ID)를 넣으면 동선이 지도에 보여요."); return; }
+      if (!stops.length) { mapMessage(box, "좌표가 있는 장소가 없어서 지도에 그릴 수 없어요."); return; }
+      return loadNaverMap(clientId).then(function () {
+        if (!document.body.contains(box)) return;   // 그 사이 결과가 다시 그려졌어요
+        var maps = window.naver.maps;
+        box.innerHTML = "";
+        var pts = [];
+        if (home && isNumber(home.lat) && isNumber(home.lng)) pts.push({ n: "집", lat: home.lat, lng: home.lng, name: segs[0].from, leg: "" });
+        pts = pts.concat(stops);
+        var map = new maps.Map(box, { center: new maps.LatLng(pts[0].lat, pts[0].lng), zoom: 14 });
+        var bounds = new maps.LatLngBounds();
+        var path = [];
+        var info = new maps.InfoWindow({ borderWidth: 0, backgroundColor: "#ffffff", anchorSize: new maps.Size(8, 8) });
+        pts.forEach(function (pt) {
+          var pos = new maps.LatLng(pt.lat, pt.lng);
+          path.push(pos);
+          bounds.extend(pos);
+          var pin = document.createElement("div");
+          pin.className = "map-pin" + (pt.n === "집" ? " home" : "");
+          pin.textContent = pt.n;
+          var marker = new maps.Marker({ map: map, position: pos, icon: { content: pin, anchor: new maps.Point(14, 14) } });
+          maps.Event.addListener(marker, "click", function () {
+            var el = document.createElement("div");
+            el.className = "map-info";
+            var b = document.createElement("strong");
+            b.textContent = pt.name;
+            el.appendChild(b);
+            if (pt.leg) { el.appendChild(document.createElement("br")); el.appendChild(document.createTextNode(pt.leg)); }
+            info.setContent(el);
+            info.open(map, marker);
+          });
+        });
+        new maps.Polyline({ map: map, path: path, strokeColor: "#1f6feb", strokeWeight: 4, strokeOpacity: 0.85 });
+        if (pts.length > 1) map.fitBounds(bounds, { top: 40, right: 40, bottom: 40, left: 40 });
+      });
+    }).catch(function (e) {
+      mapMessage(box, e && e.message === "auth"
+        ? "네이버 지도 인증에 실패했어요. Client ID와 NCP 콘솔의 서비스 URL(http://localhost:8750)을 확인해 주세요."
+        : "지도를 불러오지 못했어요. " + (e && e.message ? e.message : ""));
+    });
+  }
+
+  // 화면에 표시된 동선(장소·순서·구간 수단·시간·기준 통과 여부)만 Solar 설명 요청으로 보내요. 집 좌표와 키는 보내지 않아요.
+  function buildExplainPayload(judged, dateText) {
+    var segs = judged.route.segments;
+    var dateValue = visitDate.value;
+    return {
+      date: dateText,
+      departure: String(segs[0].from),
+      stops: segs.map(function (seg, i) {
+        var pl = findPlace(seg.to.id);
+        return {
+          order: i + 1,
+          category: CAT_LABEL[selectedCats[i]],
+          name: seg.to.name,
+          address: seg.to.address,
+          mode: seg.mode,
+          minutes: seg.minutes,
+          distanceKm: isNumber(seg.distanceKm) ? seg.distanceKm : null,
+          rule: i === 0 ? "1시간 이내" : "1km 이내",
+          passed: !!seg.passed,
+          hours: pl ? openStatus(pl, dateValue) : "unknown"
+        };
+      }),
+      criteria: judged.criteria.map(function (c, i) {
+        return { name: CRITERIA_NAMES[i], status: c.status, basis: c.basis };
+      })
+    };
+  }
+
+  var explainCache = {};
+
+  function setupExplain(judged, dateText) {
+    var btn = document.getElementById("explainBtn");
+    var out = document.getElementById("explainText");
+    if (!btn || !out) return;
+    var payload = buildExplainPayload(judged, dateText);
+    var cacheKey = JSON.stringify(payload);
+    function show(kind, text) {
+      out.hidden = false;
+      out.className = "notice " + kind;
+      out.textContent = text;
+    }
+    if (explainCache[cacheKey]) show("info", explainCache[cacheKey]);
+    btn.addEventListener("click", function () {
+      if (explainCache[cacheKey]) { show("info", explainCache[cacheKey]); return; }
+      btn.disabled = true;
+      show("info", "추천 이유를 정리하는 중이에요…");
+      api("/api/explain", payload).then(function (body) {
+        explainCache[cacheKey] = body.text;
+        show("info", body.text);
+      }).catch(function (e) {
+        show("err", "추천 이유를 만들지 못했어요: " + e.message);
+      }).then(function () { btn.disabled = false; });
+    });
+  }
 
   function renderResult(judged, dateText) {
-    var html = '<p class="check-title">' + esc(judged.status === "통과" ? "동선이 나왔어요" : judged.status) + '</p>';
+    var ok = judged.status === "통과" && judged.route;
+    var html = (ok ? '<p class="tl-eyebrow">// ROUTE</p>' : '') +
+      '<p class="check-title">' + esc(judged.status === "통과" ? "동선이 나왔어요" : judged.status) + '</p>';
     html += '<p class="check-note">' + esc(dateText) + '</p>';
     if (judged.route) {
-      html += '<ol class="route-list"><li class="route-stop"><div class="stop-body">' +
-        '<div class="stop-cat">출발</div><div class="stop-name">' + esc(judged.route.segments[0].from) + '</div></div></li>';
-      judged.route.segments.forEach(function (seg, i) {
-        html += '<li class="route-leg">' + esc(seg.mode) + ' ' + seg.minutes + '분' +
-          (isNumber(seg.distanceKm) ? ' · ' + seg.distanceKm + 'km' : '') +
-          '<span class="leg-rule">' + (i === 0 ? "기준: 1시간 30분 이내" : "기준: 1km 이내") + '</span></li>' +
-          '<li class="route-stop"><div class="order-num" aria-hidden="true">' + (i + 1) + '</div><div class="stop-body">' +
+      var segs = judged.route.segments;
+      var dateValue = visitDate.value;
+      var unknownStops = segs.filter(function (seg) {
+        var pl = findPlace(seg.to.id);
+        return pl && openStatus(pl, dateValue) === "unknown";
+      }).length;
+      var closedOut = currentInputData().excludedPlaces.filter(function (x) {
+        return x.closed && selectedCats.indexOf(x.category) >= 0;
+      }).length;
+      var hoursNotes = [];
+      if (closedOut > 0) hoursNotes.push("방문일 휴무로 제외한 장소 " + closedOut + "곳");
+      if (unknownStops > 0) hoursNotes.push("영업 여부 미확인 장소 " + unknownStops + "곳 포함");
+      if (hoursNotes.length > 0) {
+        html += '<p class="check-note">' + esc(hoursNotes.join(" · ")) + ' (네이버 요일 정보 기준, 공휴일·임시휴무는 반영하지 않아요)</p>';
+      }
+      html += '<ol class="route-list" style="--n:' + (segs.length + 1) + '">' +
+        '<li class="tl-step is-start"><div class="tl-link"><span class="tl-dot" aria-hidden="true"></span></div>' +
+        '<div class="route-stop start"><div class="stop-body"><div class="stop-cat">출발</div>' +
+        '<div class="stop-name" title="' + esc(segs[0].from) + '">' + esc(segs[0].from) + '</div></div></div></li>';
+      segs.forEach(function (seg, i) {
+        html += '<li class="tl-step' + (i === segs.length - 1 ? ' is-last' : '') + '"><div class="tl-link"><span class="leg-chip">' +
+          esc(seg.mode) + ' ' + fmtMin(seg.minutes) +
+          (isNumber(seg.distanceKm) ? ' · ' + fmtDist(seg.distanceKm) : '') +
+          '<span class="leg-rule">' + (i === 0 ? "1시간 이내" : "1km 이내") + '</span></span></div>' +
+          '<div class="route-stop"><div class="order-num" aria-hidden="true">' + (i + 1) + '</div><div class="stop-body">' +
           '<div class="stop-cat">' + esc(CAT_LABEL[selectedCats[i]]) + '</div>' +
-          '<div class="stop-name">' + esc(seg.to.name) + '</div>' +
-          '<div class="stop-addr">' + esc(seg.to.address) + '</div></div></li>';
+          '<div class="stop-name" title="' + esc(seg.to.name) + '">' + esc(seg.to.name) + '</div>' +
+          '<div class="stop-addr" title="' + esc(seg.to.address) + '">' + esc(seg.to.address) + '</div>' +
+          (function () {
+            var pl = findPlace(seg.to.id);
+            return pl && openStatus(pl, dateValue) === "unknown" ? '<div class="stop-flag">영업 여부 미확인</div>' : "";
+          })() + '</div></div></li>';
       });
       html += '</ol>';
+      html += '<div class="route-map" id="routeMap" aria-label="동선 지도"></div>';
+      html += '<div class="explain-box"><button type="button" class="btn small" id="explainBtn">추천 이유 보기</button>' +
+        '<span class="explain-ai">Solar AI가 위 동선 정보만 근거로 정리해요</span>' +
+        '<div id="explainText" class="notice info" role="status" hidden></div></div>';
     } else {
       html += '<p>막힌 조건: ' + esc(judged.blocked) + '</p>';
     }
+    if (judged.retry) html += '<p class="check-note"><button type="button" class="btn small" id="moreBtn">더 찾아보기</button></p>';
     html += '<ul class="criteria" aria-label="기준 확인">' + judged.criteria.map(function (c, i) {
       return '<li><strong>' + (i + 1) + '. ' + CRITERIA_NAMES[i] + ' — ' + esc(c.status) + '</strong><br>' + esc(c.basis) + '</li>';
     }).join("") + '</ul>';
     checkPanel.hidden = false;
     checkPanel.className = "check-panel " + (judged.status === "통과" ? "ok" : judged.status === "불통과" ? "err" : "unk");
     checkPanel.innerHTML = html;
+    if (judged.route) { drawRouteMap(judged.route.segments); setupExplain(judged, dateText); }
+    var more = document.getElementById("moreBtn");
+    if (more) more.addEventListener("click", function () { document.getElementById("runBtn").click(); });
   }
 
   function showCheckPanel(message) {
@@ -1646,7 +2250,12 @@
       return getUsablePlaces(catId).length === 0;
     });
     blockedCategories.forEach(function (catId) {
-      errors.push("‘" + CAT_LABEL[catId] + "’ 카테고리에 좌표가 있는 장소가 없어요. 네이버 링크로 장소를 추가해 주세요.");
+      var closedCount = getPlaces(catId).filter(function (p) { return hasCoords(p) && openStatus(p, visitDate.value) === "closed"; }).length;
+      if (closedCount > 0) {
+        errors.push("‘" + CAT_LABEL[catId] + "’ 카테고리의 장소가 모두 방문일(" + WEEKDAY_NAMES[weekdayOf(visitDate.value)] + "요일)에 휴무예요. 다른 날짜를 고르거나 장소를 추가해 주세요.");
+      } else {
+        errors.push("‘" + CAT_LABEL[catId] + "’ 카테고리에 좌표가 있는 장소가 없어요. 네이버 링크로 장소를 추가해 주세요.");
+      }
     });
 
     if (errors.length > 0) {
@@ -1679,15 +2288,17 @@
     }).then(function () { runButton.disabled = false; });
   });
 
+  refreshQuota();
+
   function handleInputChange() {
     if (visitDate.value !== "") visitDateError.textContent = "";
+    renderPlaces();
     if (lastValidRun) {
       lastValidRun = false;
       checkPanel.hidden = true;
       checkPanel.className = "check-panel";
       checkPanel.innerHTML = '<p class="check-note">입력이 바뀌었어요. 다시 실행하면 확인해요.</p>';
     }
-    renderPreview();
   }
 
   visitDate.addEventListener("input", handleInputChange);
@@ -1698,8 +2309,43 @@
     });
   });
 
+  // ---------- 화면 전환(주소 뒤 #/places/카테고리) ----------
+  var viewMain = document.getElementById("viewMain");
+  var viewPlaces = document.getElementById("viewPlaces");
+
+  function goPlaces(cat) {
+    location.hash = "#/places/" + cat;
+  }
+
+  function route() {
+    var m = location.hash.match(/^#\/places\/(restaurant|cafe|bar|play)$/);
+    if (m) {
+      var entering = viewPlaces.hidden || m[1] !== activeCat;
+      if (m[1] !== activeCat) placeSearch.value = "";
+      activeCat = m[1];
+      viewMain.hidden = true;
+      viewPlaces.hidden = false;
+      renderAll();
+      if (entering) {
+        window.scrollTo(0, 0);
+        document.getElementById("placesTitle").focus({ preventScroll: true });
+      }
+    } else {
+      var wasPlaces = !viewPlaces.hidden;
+      viewPlaces.hidden = true;
+      viewMain.hidden = false;
+      renderAll();
+      var target = location.hash.length > 1 && location.hash.indexOf("#/") !== 0
+        ? document.getElementById(location.hash.slice(1)) : null;
+      if (!target && wasPlaces) target = document.getElementById("register");
+      if (target) target.scrollIntoView();
+    }
+  }
+
+  window.addEventListener("hashchange", route);
+
   // ---------- 시작 ----------
-  renderAll();
+  route();
 })();
 </script>
 </body>
