@@ -251,6 +251,9 @@
   .add-details .sum-sub { margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 400; }
   .add-details summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 14px; }
   .add-details .add-form { margin: 0; padding: 4px 20px 20px; border: 0; border-radius: 0; }
+  .explain-box { margin: 16px 0 4px; }
+  .explain-box .explain-ai { margin-left: 10px; color: var(--muted); font-size: 13px; }
+  .explain-box .notice { margin-top: 10px; }
   .single-link { padding: 4px 20px 0; }
   .single-link .field-title { margin: 0 0 4px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
   .single-link .hint { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.65; }
@@ -1490,11 +1493,17 @@
   });
 
   // ---------- 링크 확인(시연 수준) ----------
-  function api(path) {
+  function api(path, postBody) {
     if (location.protocol === "file:") {
       return Promise.reject(new Error("helper 폴더의 start.bat을 더블클릭해서 연 화면에서 써 주세요."));
     }
-    return fetch(path, { headers: { "X-Route": "1" } }).then(function (res) {
+    var options = { headers: { "X-Route": "1" } };
+    if (postBody !== undefined) {
+      options.method = "POST";
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(postBody);
+    }
+    return fetch(path, options).then(function (res) {
       return res.json().then(function (body) {
         if (body.error) { var err = new Error(body.error); err.fatal = body.fatal; err.used = body.used; err.limit = body.limit; throw err; }
         return body;
@@ -2093,6 +2102,61 @@
     });
   }
 
+  // 화면에 표시된 동선(장소·순서·구간 수단·시간·기준 통과 여부)만 Solar 설명 요청으로 보내요. 집 좌표와 키는 보내지 않아요.
+  function buildExplainPayload(judged, dateText) {
+    var segs = judged.route.segments;
+    var dateValue = visitDate.value;
+    return {
+      date: dateText,
+      departure: String(segs[0].from),
+      stops: segs.map(function (seg, i) {
+        var pl = findPlace(seg.to.id);
+        return {
+          order: i + 1,
+          category: CAT_LABEL[selectedCats[i]],
+          name: seg.to.name,
+          address: seg.to.address,
+          mode: seg.mode,
+          minutes: seg.minutes,
+          distanceKm: isNumber(seg.distanceKm) ? seg.distanceKm : null,
+          rule: i === 0 ? "1시간 이내" : "1km 이내",
+          passed: !!seg.passed,
+          hours: pl ? openStatus(pl, dateValue) : "unknown"
+        };
+      }),
+      criteria: judged.criteria.map(function (c, i) {
+        return { name: CRITERIA_NAMES[i], status: c.status, basis: c.basis };
+      })
+    };
+  }
+
+  var explainCache = {};
+
+  function setupExplain(judged, dateText) {
+    var btn = document.getElementById("explainBtn");
+    var out = document.getElementById("explainText");
+    if (!btn || !out) return;
+    var payload = buildExplainPayload(judged, dateText);
+    var cacheKey = JSON.stringify(payload);
+    function show(kind, text) {
+      out.hidden = false;
+      out.className = "notice " + kind;
+      out.textContent = text;
+    }
+    if (explainCache[cacheKey]) show("info", explainCache[cacheKey]);
+    btn.addEventListener("click", function () {
+      if (explainCache[cacheKey]) { show("info", explainCache[cacheKey]); return; }
+      btn.disabled = true;
+      show("info", "추천 이유를 정리하는 중이에요…");
+      api("/api/explain", payload).then(function (body) {
+        explainCache[cacheKey] = body.text;
+        show("info", body.text);
+      }).catch(function (e) {
+        show("err", "추천 이유를 만들지 못했어요: " + e.message);
+      }).then(function () { btn.disabled = false; });
+    });
+  }
+
   function renderResult(judged, dateText) {
     var ok = judged.status === "통과" && judged.route;
     var html = (ok ? '<p class="tl-eyebrow">// ROUTE</p>' : '') +
@@ -2134,6 +2198,9 @@
       });
       html += '</ol>';
       html += '<div class="route-map" id="routeMap" aria-label="동선 지도"></div>';
+      html += '<div class="explain-box"><button type="button" class="btn small" id="explainBtn">추천 이유 보기</button>' +
+        '<span class="explain-ai">Solar AI가 위 동선 정보만 근거로 정리해요</span>' +
+        '<div id="explainText" class="notice info" role="status" hidden></div></div>';
     } else {
       html += '<p>막힌 조건: ' + esc(judged.blocked) + '</p>';
     }
@@ -2144,7 +2211,7 @@
     checkPanel.hidden = false;
     checkPanel.className = "check-panel " + (judged.status === "통과" ? "ok" : judged.status === "불통과" ? "err" : "unk");
     checkPanel.innerHTML = html;
-    if (judged.route) drawRouteMap(judged.route.segments);
+    if (judged.route) { drawRouteMap(judged.route.segments); setupExplain(judged, dateText); }
     var more = document.getElementById("moreBtn");
     if (more) more.addEventListener("click", function () { document.getElementById("runBtn").click(); });
   }
