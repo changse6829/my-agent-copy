@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로드맵 — 놀러 가는 날 동선</title>
+<style>
+  :root {
+    --ink: #111418;
+    --muted: #5b6770;
+    --line: #dfe3e8;
+    --soft: #f5f6f8;
+    --lime: #e9f66b;
+    --ok: #0f6b4a;
+    --ok-soft: #e7f3ec;
+    --warn: #9a5b12;
+    --warn-soft: #fdf0e2;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 24px;
+    line-height: 1.45;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-break: strict;
+  }
+  .slide {
+    height: 100vh;
+    height: 100svh;
+    padding: 24px 48px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pill {
+    margin: 0;
+    padding: 2px 14px;
+    background: var(--lime);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  .page-note { margin: 0; font-size: 24px; color: var(--muted); }
+  h1 {
+    margin: 16px 0 4px;
+    font-size: 52px;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .subtitle { margin: 0 0 18px; font-size: 24px; color: var(--muted); }
+
+  .road {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    position: relative;
+  }
+  .step {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+  .step:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    width: 20px;
+    transform: translateY(-50%);
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 24px;
+    color: var(--muted);
+    background: #fff;
+  }
+  .when { display: flex; align-items: baseline; gap: 12px; }
+  .when b { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+  .when span { font-family: var(--mono); font-size: 24px; color: var(--muted); }
+  .label {
+    display: block;
+    margin: 0 0 4px;
+    font-family: var(--mono);
+    font-size: 24px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .todo { margin: 0; font-size: 28px; line-height: 1.4; font-weight: 700; }
+  .change {
+    margin-top: auto;
+    padding: 12px 14px;
+    background: var(--ok-soft);
+    border-radius: 8px;
+    color: var(--ok);
+    font-weight: 600;
+  }
+  .change .label { color: var(--ok); }
+  .change p { margin: 0; }
+  .unknown {
+    display: inline-block;
+    padding: 0 10px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  @media (max-width: 1100px) {
+    .slide { overflow: auto; height: auto; min-height: 100svh; padding: 16px 20px; }
+    .road { grid-template-columns: 1fr; }
+    .step:not(:last-child)::after { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <header class="top">
+      <p class="pill">ROADMAP</p>
+      <p class="page-note">마지막 장</p>
+    </header>
+
+    <h1>앞으로의 계획</h1>
+    <p class="subtitle">시점마다 할 일 한 가지와, 그때 달라지는 점이에요</p>
+
+    <main class="road">
+      <section class="step">
+        <div class="when"><span>01</span><b>일주일 뒤</b></div>
+        <div>
+          <span class="label">할 일</span>
+          <p class="todo">틀린 이유 중 가장 많았던 것을 고쳐요 <span class="unknown">어떤 이유: 아직</span></p>
+        </div>
+        <div class="change">
+          <span class="label">달라지는 점</span>
+          <p>그 이유로 틀리는 동선이 줄어요 <span class="unknown">줄어드는 수: 아직</span></p>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="when"><span>02</span><b>한 달 뒤</b></div>
+        <div>
+          <span class="label">할 일</span>
+          <p class="todo">동선 짜는 시간을 직접 재요</p>
+        </div>
+        <div class="change">
+          <span class="label">달라지는 점</span>
+          <p>30분 → 1분 이내가 맞는지 숫자로 확인해요</p>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="when"><span>03</span><b>세 달 뒤</b></div>
+        <div>
+          <span class="label">할 일</span>
+          <p class="todo">환승·도보 조합을 구간에 넣어요</p>
+        </div>
+        <div class="change">
+          <span class="label">달라지는 점</span>
+          <p>구간마다 수단 하나가 아니라 여러 조합으로 보여요</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
