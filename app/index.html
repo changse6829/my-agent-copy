@@ -60,7 +60,6 @@
   }
   .intro { margin: 0 auto 28px; max-width: 560px; font-size: 18px; line-height: 1.7; color: var(--muted); }
   .hero-cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .hero-note { margin: 18px 0 0; color: var(--muted); font-size: 13px; }
   a.btn { display: inline-block; text-decoration: none; }
   .badge {
     display: inline-block;
@@ -84,7 +83,7 @@
   .kn:first-child { border-left: 0; padding-left: 0; }
   .kn-num { display: block; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
   .kn-num::before { content: "0"; }
-  .kn-value { display: block; margin-top: 6px; font-size: 32px; line-height: 1.2; letter-spacing: -0.02em; }
+  .kn-value { display: block; margin-top: 6px; font-size: 28px; line-height: 1.25; letter-spacing: -0.02em; }
   .kn-value strong { font-weight: 800; }
   .kn-label { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 
@@ -590,7 +589,7 @@
     .keynums { grid-template-columns: 1fr; }
     .kn, .kn:first-child { padding: 16px 0; border-left: 0; border-top: 1px solid var(--line); }
     .kn:first-child { border-top: 0; }
-    .kn-value { font-size: 26px; }
+    .kn-value { font-size: 24px; }
   }
   @media (max-width: 560px) {
     .form-grid { grid-template-columns: 1fr 1fr; }
@@ -618,25 +617,24 @@
       <a class="btn" href="#request">동선 만들기 ↓</a>
       <a class="btn secondary" href="#register">내 장소 관리</a>
     </div>
-    <p class="hero-note">처음 보이는 장소 11곳은 예시예요. 네이버 링크를 추가하면 예시는 지워져요.</p>
   </header>
 
   <p class="kn-title">핵심 수치</p>
   <div class="keynums" aria-label="핵심 수치">
     <div class="kn">
       <span class="kn-num">1</span>
-      <span class="kn-value"><strong>4</strong></span>
-      <span class="kn-label">고정 카테고리: 식당·카페·요리주점(술집)·놀거리</span>
+      <span class="kn-value"><strong>카테고리 4개</strong></span>
+      <span class="kn-label">고정 카테고리: 식당·카페·요리주점(술집)·놀거리<br>카테고리에 맞게 네이버 지도 링크를 첨부해주세요.</span>
     </div>
     <div class="kn">
       <span class="kn-num">2</span>
-      <span class="kn-value"><strong>11</strong></span>
-      <span class="kn-label">예시 장소 — 네이버 링크를 추가하면 내 장소로 바뀌어요</span>
+      <span class="kn-value"><strong>첫 장소까지 1시간 이내</strong></span>
+      <span class="kn-label">대중교통 기준 집으로부터의 이동 시간 1시간 이내</span>
     </div>
     <div class="kn">
       <span class="kn-num">3</span>
-      <span class="kn-value"><strong>60분·1km</strong></span>
-      <span class="kn-label">동선 계산 기준(첫 구간 60분, 장소 사이 1km)</span>
+      <span class="kn-value"><strong>장소 간 거리 1km 이내</strong></span>
+      <span class="kn-label">동선 내 장소 간 거리 1km 이내</span>
     </div>
   </div>
 
@@ -696,7 +694,7 @@
       <span class="req-label">02 / 장소 등록</span>
     </div>
     <h2 class="pv-title" id="placesTitle" tabindex="-1"><span id="placesCatLabel">식당</span> <span class="pv-count" id="placesCount"></span></h2>
-    <p class="field-note">좌표가 있는 장소만 기준 판정에 들어가요. 집에서 걸리는 시간은 실행할 때 조회해요. 빠진 장소는 카드에 제외 이유가 나오고, 직접 추가에서 보완하면 판정에 들어가요.</p>
+    <p class="field-note">좌표가 있는 장소만 기준 판정에 들어가요. 집에서 걸리는 시간은 실행할 때 조회해요. 빠진 장소는 카드에 제외 이유가 나오고, 네이버 지도 링크로 추가하면 판정에 들어가요.</p>
 
       <div class="cat-tabs" id="catTabs" role="tablist" aria-label="장소 카테고리 선택">
         <button type="button" class="cat-tab active" role="tab" id="tab-restaurant" aria-selected="true" aria-controls="placesPanel" data-cat="restaurant">
@@ -754,18 +752,6 @@
               <input type="number" id="placeMinutes" class="input-text" min="0" step="1" inputmode="numeric" placeholder="예: 35">
               <p class="hint">집에서 이 장소까지 표준 소요 시간이에요. 없으면 기준 판정에서 제외돼요.</p>
               <p class="form-error" id="placeMinutesError"></p>
-            </div>
-            <div class="form-field">
-              <label for="placeX">x 좌표(km) <span class="optional">(선택)</span></label>
-              <input type="number" id="placeX" class="input-text" step="0.1" inputmode="decimal" placeholder="예: 2.0">
-              <p class="hint">y와 함께 있어야 기준 판정에 쓸 수 있어요.</p>
-              <p class="form-error" id="placeXError"></p>
-            </div>
-            <div class="form-field">
-              <label for="placeY">y 좌표(km) <span class="optional">(선택)</span></label>
-              <input type="number" id="placeY" class="input-text" step="0.1" inputmode="decimal" placeholder="예: 1.0">
-              <p class="hint">x와 함께 있어야 기준 판정에 쓸 수 있어요.</p>
-              <p class="form-error" id="placeYError"></p>
             </div>
           </div>
           <div class="form-actions">
@@ -1234,7 +1220,7 @@
 
   function isPlaceUsable(place) {
     if (!hasCoords(place)) {
-      return { usable: false, reason: "좌표가 없어서 기준 판정에서 제외돼요. 네이버 링크로 추가하거나 x·y(km)를 채워 주세요." };
+      return { usable: false, reason: "좌표가 없어서 기준 판정에서 제외돼요. 네이버 지도 링크로 추가하면 기준 판정에 들어가요." };
     }
     var dateValue = selectedDateValue();
     if (openStatus(place, dateValue) === "closed") {
@@ -1248,16 +1234,6 @@
       return "출발 후 " + place.fromStartMin + "분";
     }
     return "시간은 실행할 때 조회";
-  }
-
-  function placeCoordLabel(place) {
-    if (isNumber(place.x) && isNumber(place.y)) {
-      return "x " + place.x + ", y " + place.y + "km";
-    }
-    if (isNumber(place.lat) && isNumber(place.lng)) {
-      return "위도 " + place.lat + ", 경도 " + place.lng;
-    }
-    return "좌표 없음";
   }
 
   function formatDate(value) {
@@ -1359,16 +1335,12 @@
   var addFields = {
     name: document.getElementById("placeName"),
     address: document.getElementById("placeAddress"),
-    minutes: document.getElementById("placeMinutes"),
-    x: document.getElementById("placeX"),
-    y: document.getElementById("placeY")
+    minutes: document.getElementById("placeMinutes")
   };
   var addErrors = {
     name: document.getElementById("placeNameError"),
     address: document.getElementById("placeAddressError"),
-    minutes: document.getElementById("placeMinutesError"),
-    x: document.getElementById("placeXError"),
-    y: document.getElementById("placeYError")
+    minutes: document.getElementById("placeMinutesError")
   };
 
   function clearFieldErrors() {
@@ -1398,8 +1370,6 @@
     addFields.name.value = "";
     addFields.address.value = "";
     addFields.minutes.value = "";
-    addFields.x.value = "";
-    addFields.y.value = "";
     clearFieldErrors();
   }
 
@@ -1423,39 +1393,25 @@
     }
 
     var minutes = parseOptionalNumber(addFields.minutes.value, "minutes");
-    var x = parseOptionalNumber(addFields.x.value, "x");
-    var y = parseOptionalNumber(addFields.y.value, "y");
 
     if (!minutes.ok) errors.push("minutes");
-    if (!x.ok) errors.push("x");
-    if (!y.ok) errors.push("y");
 
     if (minutes.ok && !minutes.empty && minutes.value < 0) {
       setFieldError("minutes", "0 이상으로 입력해 주세요.");
       errors.push("minutes");
     }
-    if ((x.ok && !x.empty) !== (y.ok && !y.empty)) {
-      setFieldError("x", "x와 y를 함께 입력해 주세요.");
-      setFieldError("y", "x와 y를 함께 입력해 주세요.");
-      errors.push("x", "y");
-    }
 
     if (errors.length > 0) {
       addStatus.className = "form-status err";
-      addStatus.textContent = "입력한 곳을 확인해 주세요. 이름과 주소는 필수이고, 시간·좌표는 비워 두거나 함께 채워 주세요.";
+      addStatus.textContent = "입력한 곳을 확인해 주세요. 이름과 주소는 필수이고, 시간은 비워 둘 수 있어요.";
       if (errors.indexOf("name") >= 0) addFields.name.focus();
       else if (errors.indexOf("address") >= 0) addFields.address.focus();
-      else if (errors.indexOf("minutes") >= 0) addFields.minutes.focus();
-      else addFields.x.focus();
+      else addFields.minutes.focus();
       return;
     }
 
     var newPlace = { id: nextPlaceId, name: name, address: address };
     if (!minutes.empty) newPlace.fromStartMin = minutes.value;
-    if (!x.empty && !y.empty) {
-      newPlace.x = x.value;
-      newPlace.y = y.value;
-    }
 
     var check = isPlaceUsable(newPlace);
 
@@ -1471,7 +1427,7 @@
     if (check.usable) {
       addStatus.textContent = "‘" + name + "’을(를) " + CAT_LABEL[activeCat] + "에 추가했어요.";
     } else {
-      addStatus.textContent = "‘" + name + "’을(를) 추가했지만 " + check.reason + " 보완 입력 칸에 채우면 기준 판정에 들어가요.";
+      addStatus.textContent = "‘" + name + "’을(를) 추가했지만 " + check.reason;
     }
   });
 
