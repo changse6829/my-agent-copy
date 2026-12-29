@@ -55,6 +55,59 @@ function Get-Places([string]$Link) {
   })
 }
 
+# 단일 장소 링크(naver.me 짧은 주소, map.naver.com/p/entry/place/번호, m.place.naver.com/.../번호 등)에서
+# 장소 번호를 찾고, 장소 페이지에서 상호명·주소·좌표를 읽어요(비공식 경로라 형식이 바뀌면 읽지 못할 수 있어요).
+function Get-PlaceSid([string]$Link) {
+  $uri = $null
+  if (-not [Uri]::TryCreate($Link.Trim(), [UriKind]::Absolute, [ref]$uri) -or $uri.Scheme -ne 'https') {
+    throw 'https:// 로 시작하는 네이버 지도 장소 링크를 넣어 주세요.'
+  }
+  $hostName = $uri.Host.ToLowerInvariant()
+  # 짧은 주소는 최대 3번까지 따라가요(자동 이동은 끄고 이동 주소만 읽어요).
+  for ($hop = 0; $hop -lt 3 -and $hostName -eq 'naver.me'; $hop++) {
+    $req = [Net.WebRequest]::Create($uri.AbsoluteUri)
+    $req.AllowAutoRedirect = $false
+    $req.Timeout = 20000
+    try { $res = $req.GetResponse() }
+    catch {
+      $ex = $_.Exception
+      while ($ex -and -not ($ex -is [Net.WebException])) { $ex = $ex.InnerException }
+      if (-not $ex -or -not $ex.Response) { throw '링크에 접속하지 못했어요.' }
+      $res = $ex.Response
+    }
+    $location = $res.Headers['Location']
+    $res.Close()
+    if (-not $location -or -not [Uri]::TryCreate($uri, $location, [ref]$uri) -or $uri.Scheme -ne 'https') { throw '링크가 가리키는 곳을 찾지 못했어요.' }
+    $hostName = $uri.Host.ToLowerInvariant()
+  }
+  if ($uri.AbsolutePath -match '/folder/') { throw '저장 목록 공유 링크예요. 위쪽 "네이버 지도 공유 링크 붙여넣기" 칸에 넣어 주세요.' }
+  if ($hostName -ne 'naver.me' -and $hostName -notmatch '(^|\.)naver\.com$') { throw '네이버 지도 장소 링크(naver.me 또는 map.naver.com)만 읽어요.' }
+  if ($uri.AbsolutePath -notmatch '/(\d{5,20})(?:/|$)') { throw '장소 링크가 아니에요. 장소 하나의 "공유" 링크를 넣어 주세요.' }
+  return $Matches[1]
+}
+
+function Get-Place([string]$Link) {
+  $sid = Get-PlaceSid $Link
+  try {
+    $client = New-Object Net.WebClient
+    $client.Encoding = [Text.Encoding]::UTF8
+    $client.Headers['User-Agent'] = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1'
+    $html = $client.DownloadString("https://m.place.naver.com/place/$sid/home")
+  } catch { throw '장소 페이지를 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.' }
+  $str = '"((?:[^"\\]|\\.)*)"'
+  $head = [regex]::Match($html, '"PlaceDetailBase:' + $sid + '":\{[^{]*?"name":' + $str)
+  if (-not $head.Success) { throw '장소 정보를 찾지 못했어요. 이름과 주소를 직접 넣어 주세요.' }
+  $tail = $html.Substring($head.Index)
+  $name = ('"' + $head.Groups[1].Value + '"') | ConvertFrom-Json
+  $road = [regex]::Match($tail, '"roadAddress":' + $str)
+  $addr = [regex]::Match($tail, '"address":' + $str)
+  $coord = [regex]::Match($tail, '"coordinate":\{[^}]*?"x":"([\d.]+)","y":"([\d.]+)"')
+  $text = if ($road.Success -and $road.Groups[1].Value) { $road } elseif ($addr.Success) { $addr } else { $null }
+  if (-not $text -or -not $coord.Success) { throw '주소나 좌표를 찾지 못했어요. 이름과 주소를 직접 넣어 주세요.' }
+  $address = ('"' + $text.Groups[1].Value + '"') | ConvertFrom-Json
+  return @{ name = $name; address = $address; lng = [double]::Parse($coord.Groups[1].Value, $inv); lat = [double]::Parse($coord.Groups[2].Value, $inv); sid = $sid }
+}
+
 # --- hours:begin
 # 장소 페이지(m.place.naver.com)에서 요일별 영업 정보를 읽어요(비공식 경로라 형식이 바뀌면 '미확인'이 돼요).
 # 결과: state = known | unknown, days = 일~토 7칸('open' | 'closed' | $null), dated = 날짜별('yyyy-MM-dd') 정보.
@@ -258,6 +311,7 @@ while ($listener.IsListening) {
     }
     try {
       if ($path -eq '/api/import') { $result = @{ places = @(Get-Places $q.link) } }
+      elseif ($path -eq '/api/place') { $result = @{ place = (Get-Place $q.link) } }
       elseif ($path -eq '/api/hours') { $result = @{ hours = (Get-Hours $q.sid) } }
       elseif ($path -eq '/api/home') {
         # ODsay를 부르지 않고 집 위치만 알려 줘요. 앱이 저장된 시간이 지금 집 기준인지 확인하는 데 써요.

@@ -251,6 +251,10 @@
   .add-details .sum-sub { margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 400; }
   .add-details summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 14px; }
   .add-details .add-form { margin: 0; padding: 4px 20px 20px; border: 0; border-radius: 0; }
+  .single-link { padding: 4px 20px 0; }
+  .single-link .field-title { margin: 0 0 4px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
+  .single-link .hint { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+  .single-link .or-line { margin: 14px 0 0; }
   .field-note { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.65; }
   .link-box .field-title { margin: 0 0 4px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
   .link-box .hint { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.65; }
@@ -734,7 +738,17 @@
       </div>
 
       <details class="add-details" id="addDetails">
-        <summary>직접 추가 <span class="sum-sub">링크가 안 될 때 이름과 주소를 직접 넣어요</span></summary>
+        <summary>직접 추가 <span class="sum-sub">장소 하나의 링크를 붙이거나, 이름과 주소를 직접 넣어요</span></summary>
+        <div class="single-link">
+          <p class="field-title">장소 하나의 네이버 지도 링크</p>
+          <p class="hint">네이버 지도에서 장소 하나의 ‘공유’ 링크(naver.me 또는 map.naver.com)를 붙여넣으면 상호명·주소·좌표를 읽어 선택한 카테고리에 추가해요. <code>helper/start.bat</code>으로 연 화면에서만 동작해요.</p>
+          <div class="link-row">
+            <input type="url" id="placeLinkInput" class="input-text link-input" placeholder="https://naver.me/xxxxxx" autocomplete="off" aria-label="네이버 지도 단일 장소 링크">
+            <button type="button" class="btn" id="placeLinkBtn">링크로 장소 추가</button>
+          </div>
+          <div id="placeLinkNotice" class="notice info" role="status" hidden></div>
+          <p class="hint or-line">링크가 안 될 때는 아래에 이름과 주소를 직접 넣어요.</p>
+        </div>
         <form id="addForm" class="add-form" novalidate>
           <div class="form-grid">
             <div class="form-field">
@@ -1558,6 +1572,67 @@
     }).catch(function (e) {
       showNotice("err", "읽지 못했어요: " + e.message);
     }).then(function () { linkButton.disabled = false; });
+  });
+
+  // 장소 하나의 링크로 추가: 상호명·주소·좌표·장소 번호를 읽어 위 공유 링크 방식과 같은 모양으로 저장해요.
+  var placeLinkInput = document.getElementById("placeLinkInput");
+  var placeLinkBtn = document.getElementById("placeLinkBtn");
+  var placeLinkNotice = document.getElementById("placeLinkNotice");
+
+  function showPlaceNotice(kind, text) {
+    placeLinkNotice.hidden = false;
+    placeLinkNotice.className = "notice " + kind;
+    placeLinkNotice.textContent = text;
+  }
+
+  placeLinkBtn.addEventListener("click", function () {
+    var link = placeLinkInput.value.trim();
+    var cat = activeCat;
+    if (link === "") { showPlaceNotice("warn", "장소 하나의 네이버 지도 링크를 입력해 주세요."); return; }
+    placeLinkBtn.disabled = true;
+    showPlaceNotice("info", "장소를 읽는 중이에요…");
+    api("/api/place?link=" + encodeURIComponent(link)).then(function (body) {
+      var item = body.place;
+      Object.keys(places).forEach(function (id) {
+        places[id] = places[id].filter(function (p) { return !p.demo; });
+      });
+      var existing = places[cat].find(function (p) { return p.name === item.name && p.address === item.address; });
+      var target = existing;
+      var prefix;
+      if (existing) {
+        if (item.sid && !existing.sid) existing.sid = String(item.sid);
+        if (!isNumber(existing.lat) || !isNumber(existing.lng)) { existing.lat = Number(item.lat); existing.lng = Number(item.lng); }
+        prefix = "‘" + item.name + "’은(는) " + CAT_LABEL[cat] + "에 이미 있어요.";
+      } else {
+        target = { id: nextPlaceId++, name: item.name, address: item.address, lat: Number(item.lat), lng: Number(item.lng), sid: item.sid ? String(item.sid) : "" };
+        places[cat].push(target);
+        prefix = "‘" + item.name + "’(" + item.address + ")을(를) " + CAT_LABEL[cat] + "에 추가했어요.";
+      }
+      markChanged();
+      renderAll();
+      placeLinkInput.value = "";
+      showPlaceNotice("info", prefix);
+      if (target.sid && (!target.hours || target.hours.state !== "known")) {
+        return api("/api/hours?sid=" + encodeURIComponent(target.sid)).then(function (h) {
+          target.hours = h.hours || { state: "unknown" };
+          savePlaces();
+          markChanged();
+          renderAll();
+          showPlaceNotice("info", prefix + (target.hours.state === "known" ? " 영업 요일도 확인했어요." : " 영업 요일은 미확인이에요."));
+        }).catch(function () {
+          showPlaceNotice("warn", prefix + " 영업 요일 확인은 건너뛰었어요.");
+        });
+      }
+    }).catch(function (e) {
+      showPlaceNotice("err", "읽지 못했어요: " + e.message);
+    }).then(function () { placeLinkBtn.disabled = false; });
+  });
+
+  placeLinkInput.addEventListener("input", function () {
+    if (!placeLinkNotice.hidden) {
+      placeLinkNotice.hidden = true;
+      placeLinkNotice.className = "notice info";
+    }
   });
 
   linkInput.addEventListener("input", function () {
