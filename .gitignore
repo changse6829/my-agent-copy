@@ -1,5 +1,8 @@
 github-publish/
 .env
+.env.local
+.env*.local
+.vercel
 *.mp4
 *.mov
 .DS_Store
