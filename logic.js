@@ -26,7 +26,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var FIRST_SEGMENT_MAX_MIN = 90;
+  var FIRST_SEGMENT_MAX_MIN = 60;
   var INTER_PLACE_MAX_KM = 1;
   var WALK_SPEED_KMH = 4;
   var FIRST_SEGMENT_WALK_MAX_MIN = 20;
@@ -144,7 +144,7 @@
       return { valid: false, blockedCondition: "동선에 들어갈 장소가 없어요.", segments: segments };
     }
     if (!segments[0].passed) {
-      blocked = "첫 구간(출발지→" + (segments[0].to.name || "첫 장소") + ")이 1시간 30분을 넘어요.";
+      blocked = "첫 구간(출발지→" + (segments[0].to.name || "첫 장소") + ")이 1시간을 넘어요.";
     }
     if (!blocked) {
       for (var i = 1; i < segments.length; i++) {
@@ -188,7 +188,7 @@
     if (!firstCandidates.length) {
       return {
         status: "불통과",
-        blockedCondition: categoryLabel(firstCat) + " 카테고리에 1시간 30분 이내와 거리 정보를 가진 장소가 없어요.",
+        blockedCondition: categoryLabel(firstCat) + " 카테고리에 1시간 이내와 거리 정보를 가진 장소가 없어요.",
         selectedCategories: selected,
         routes: []
       };
