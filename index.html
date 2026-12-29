@@ -299,6 +299,7 @@
       <button class="tab" data-panel="3"><span class="tab-num">3</span><span class="tab-label">로드맵</span></button>
       <button class="tab" data-panel="4"><span class="tab-num">4</span><span class="tab-label">막힌 것과 도움</span></button>
       <button class="tab" data-panel="5"><span class="tab-num">5</span><span class="tab-label">결과물 링크</span></button>
+      <button class="tab" data-panel="6"><span class="tab-num">6</span><span class="tab-label">일주일 회고</span></button>
     </nav>
 
     <div class="panel">
@@ -588,6 +589,20 @@
             <span class="desc">1단계 전의 앱 백업</span>
           </li>
         </ul>
+      </section>
+
+      <!-- 6. 일주일 회고 -->
+      <section class="card" data-panel="6">
+        <h2><span class="num">6</span>일주일 회고</h2>
+        <p class="one-line"><strong>처음 계획과 결과의 차이</strong><br>
+          계획은 Day 2~6 완료와 30분→1분, 불편함 4→1을 목표로 했고, 실제로는 326곳·12회 실행과 30→1분, 4→1을 확인했어요. 다만 신규 입력 8개는 직접 실행하지 않았고 사용성 테스트 5명은 미실시라, 계획의 "검증 완료"는 일부예요.
+        </p>
+        <p class="one-line"><strong>남은 한계</strong><br>
+          직선거리와 실제 보행 거리의 차이, 실행당 최대 8곳·하루 30회 ODsay 조회·700m 도보·100km 초과 미조회, 비집 출발 위치 시간 미조회, 영업 요일만 확인하고 공휴일·임시휴무·영업시간은 미확인, 실시간 교통·새 장소 검색·예약은 범위 밖이에요. 사용성 테스트 5명, 신규 입력 8개 직접 실행, LLM 50건/45건, 위치 권한은 아직 시도 전이에요.
+        </p>
+        <p class="one-line"><strong>2주차에 가져갈 것</strong><br>
+          교통편 상세 안내를 이어가되 카카오 API 막힘은 대안을 확인하고, 브라우저 위치 권한+주소 폴백과 LLM 자동 분류(50건/45건 기준)를 검증해요.
+        </p>
       </section>
 
     </div>
